@@ -1,50 +1,41 @@
-# Final Evidence Index & Traceability Summary — PropView
+# Evidence Index — Real Estate Appointment & Listing System (`SCRUM-12`)
 
-**Project:** Topic 13 — Real Estate Site (*PropView: Real Estate Appointment & Listing System*)  
-**Team:** Gamze (PO), Elif (SM), Ahmet (DevOps), Batu & Furuk (Backend), Nisa & Mehmet (Frontend)  
-
----
-
-## 1. Deliverable & Artifact Checklist
-
-| Criterion / Artifact | Repository Location | Responsible Owner(s) | Status |
-| :--- | :--- | :--- | :--- |
-| **Project Proposal** | `docs/PROPOSAL.md` | Gamze | Completed |
-| **SRS v1.0 (Stakeholders, Reqs, NFRs, Forms, Decision Table)** | `docs/SRS.md` | Gamze | Completed |
-| **UML Diagrams (Class, State, Use Case, 2x Sequence)** | `docs/uml/UML_CLASS_AND_STATE.md`, `docs/uml/UML_USE_CASE_AND_SEQUENCE.md` | Batu, Furuk, Nisa, Mehmet | Completed |
-| **Scrum Process Logs (DoD, Daily, Defect, Retro)** | `docs/DEFINITION_OF_DONE.md`, `docs/scrum/*.md` | Elif | Completed |
-| **CI/CD Pipeline-as-Code & Coverage Gate (>=80%)** | `.github/workflows/ci.yml` | Ahmet | Completed |
-| **Containerization & Rollback Guide** | `Dockerfile`, `docker-compose.yml`, `docs/README_SETUP_AND_ROLLBACK.md` | Ahmet | Completed |
-| **Backend Domain & API Implementation** | `app/main.py`, `app/services/*.py` | Batu, Furuk, Elif, Gamze, Ahmet | Completed |
-| **Frontend React MVP & Validation Guards** | `frontend/src/App.jsx`, `frontend/src/utils/*.js` | Nisa, Mehmet | Completed |
-| **Automated Unit, TDD & Integration Tests** | `tests/*.py`, `frontend/src/utils/frontend_tdd.test.js` | All 7 Members | Completed |
-| **Acceptance Test Scenarios** | `docs/testing/ACCEPTANCE_SCENARIOS.md` | Nisa, Mehmet | Completed |
+**Repository:** `Ahmetb0/real-estate-backend`  
+**Tech Stack:** C# / .NET (`RealEstate.Core`, `RealEstate.Api`, `RealEstate.Tests` — xUnit)  
+**Feature / Story:** `SCRUM-12` — Adjacent Viewing Appointment Boundary Validation (`REQ-05`)  
+**Author / Assignee:** Elif Yalvaç (`@elifyalvac`)  
+**Peer Reviewer & Merger:** Batuhan  
+**Pull Request:** `#1` — `feat(SCRUM-12): Implement adjacent appointments rule & TDD tests` (Status: **Merged** into `main`)
 
 ---
 
-## 2. End-to-End Requirements Traceability Matrix (RTM)
+## 1. TDD & CI/CD Evidence Matrix
 
-| Req ID | Requirement Summary | Jira Issue(s) | Implementation File | Automated Test File |
+| Evidence ID | Rubric Criterion | Artifact / Screenshot File | Commit / PR Reference | Verification Summary |
 | :--- | :--- | :--- | :--- | :--- |
-| **REQ-01, REQ-02** | Property Listing CRUD & Filtering | `SCRUM-10`, `SCRUM-20`, `SCRUM-28` | `app/main.py`, `app/services/booking_service.py` | `tests/test_booking_and_integration.py` |
-| **REQ-03, REQ-04** | Viewing Request & Overlap Prevention | `SCRUM-11`, `SCRUM-21`, `SCRUM-29` | `app/services/booking_service.py`, `bookingValidation.js` | `tests/test_booking_and_integration.py`, `frontend_tdd.test.js` |
-| **REQ-05** | Adjacent Appointments (`10:00-11:00` & `11:00-12:00`) | `SCRUM-12`, `SCRUM-21` | `app/services/scheduling.py` | `tests/test_appointment_conflict.py` |
-| **REQ-06** | Cancellation Authority (Client or Assigned Agent) | `SCRUM-13`, `SCRUM-19` | `app/services/cancellation.py` | `tests/test_cancellation_auth.py` |
-| **REQ-07** | 2-Hour Cancellation Deadline Boundary | `SCRUM-7`, `SCRUM-19` | `app/services/cancellation_deadline.py` | `tests/test_cancellation_deadline.py` |
-| **REQ-08** | Immediate Slot Release on Cancellation | `SCRUM-16`, `SCRUM-21` | `app/services/booking_service.py` | `tests/test_booking_and_integration.py` |
-| **REQ-09, REQ-10** | Appointment Status Lifecycle & Dashboard Guards | `SCRUM-15`, `SCRUM-27` | `appointmentStatusGuard.js`, `app/main.py` | `frontend_tdd.test.js` |
-| **NFR-02** | Concurrent Booking Double-Book Prevention | `SCRUM-32` | `app/services/booking_service.py` (`Lock`) | `tests/test_booking_and_integration.py` |
+| **EV-01** | **TDD — RED Phase** (Failing Test First) | `docs/evidence/01_tdd_red_ci.png` | Commit `2658a16` (`test(SCRUM-12)`) | Added unit tests in `tests/RealEstate.Tests/AppointmentConflictTests.cs` before implementing `AppointmentScheduler`. GitHub Actions (`Backend CI / build-and-test`) failed with red cross (`❌`) as expected. |
+| **EV-02** | **TDD — GREEN Phase** (Minimal Passing Implementation) | `docs/evidence/02_tdd_green_ci.png` | Commit `386baee` (`feat(SCRUM-12)`) | Implemented `AppointmentScheduler.HasTimeConflict` in `src/RealEstate.Core/Services/AppointmentScheduler.cs` using strict interval inequality (`newStart < slot.EndTime && newEnd > slot.StartTime`). GitHub Actions passed with green check (`✅`). |
+| **EV-03** | **TDD Commit Chronology** | `docs/evidence/03_pr1_commits.png` | PR `#1` (`Commits` tab) | Demonstrates strict `test(SCRUM-12)` -> `feat(SCRUM-12)` commit sequence on feature branch `feature/SCRUM-12-adjacent-appointments`. |
+| **EV-04** | **Branch Protection & Peer Code Review** | `docs/evidence/04_pr1_batuhan_approved_merged.png` | PR `#1` (`Conversation` / `Files changed`) | Enforced `At least 1 approving review is required` rule. Peer reviewer **Batuhan** reviewed `Files changed`, submitted an **Approve** review, and merged PR `#1` into `main`. |
 
 ---
 
-## 3. Team TDD Contribution Matrix (All 7 Members)
+## 2. Scrum Process Artifacts
 
-| Member | Role | Assigned TDD Feature | Test File |
-| :--- | :--- | :--- | :--- |
-| **Elif** | Scrum Master & Dev | Adjacent appointment boundary (`10:00-11:00` vs `11:00-12:00`) | `tests/test_appointment_conflict.py` |
-| **Gamze** | Product Owner & Dev | Cancellation authority (`client_id` or `agent_id` only) | `tests/test_cancellation_auth.py` |
-| **Ahmet** | DevOps & Dev | 2-hour cancellation deadline with injectable clock | `tests/test_cancellation_deadline.py` |
-| **Batu** | Backend Dev | Overlap detection & 5-thread concurrent booking lock | `tests/test_booking_and_integration.py` |
-| **Furuk** | Backend Dev | Immediate slot release upon cancellation | `tests/test_booking_and_integration.py` |
-| **Nisa** | Frontend Dev | Booking form date/time validation rules | `frontend/src/utils/frontend_tdd.test.js` |
-| **Mehmet** | Frontend Dev | Status dashboard filtering & cancel button state guard | `frontend/src/utils/frontend_tdd.test.js` |
+| Artifact | Repository Path | Scope |
+| :--- | :--- | :--- |
+| **Sprint 1–4 Planning Records** | `docs/scrum/SPRINT_1_PLANNING.md` – `SPRINT_4_PLANNING.md` | Sprint goals, backlog items (`SCRUM-12`), story points, and acceptance criteria. |
+| **Daily Scrum Log** | `docs/scrum/DAILY_SCRUM_LOG.md` | Daily progress updates, blockers, and coordination across backend (`Ahmetb0/real-estate-backend`) and frontend (`Ahmetb0/real-estate-frontend`). |
+| **Defect Log** | `docs/scrum/DEFECT_LOG.md` | Boundary condition defect analysis for back-to-back appointment slots (e.g., `10:00–11:00` and `11:00–12:00`). |
+| **Sprint Retrospective Log** | `docs/scrum/RETROSPECTIVE_LOG.md` | Team reflection on TDD discipline, CI automation, and PR review workflow. |
+| **Definition of Done (DoD)** | `docs/DEFINITION_OF_DONE.md` | Quality gates: xUnit test pass, CI green check, peer review approval, and documentation update. |
+| **Pull Request Template** | `.github/pull_request_template.md` | Standardized PR summary, Jira/Requirement traceability, and DoD checklist. |
+
+---
+
+## 3. Verification Checklist
+
+- [x] `tests/RealEstate.Tests/AppointmentConflictTests.cs` covers adjacent after (`11:00–12:00`), adjacent before (`09:00–10:00`), overlapping (`10:30–11:30`), cancelled slot, and invalid interval (`EndTime <= StartTime`) cases.
+- [x] GitHub Actions `Backend CI / build-and-test` verified both RED (`2658a16`) and GREEN (`386baee`) commits.
+- [x] PR `#1` approved by **Batuhan** and merged into `main`.
+- [x] `docs/EVIDENCE_INDEX.md` finalized with commit hashes, PR `#1`, and reviewer attribution.
