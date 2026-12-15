@@ -1,8 +1,8 @@
 # Sprint 4 Planning Record — PropView Real Estate System
 
 **Sprint Window:** `14 Ara 2026 – 28 Ara 2026` (2 Weeks — Completed)  
-**Scrum Master:** Elif  
-**Product Owner:** Gamze  
+**Scrum Master:** 220315098 - Elif Yalvaç
+**Product Owner:** 220316043 - Gamze Nur Asiltürk
 **Sprint Goal:** Complete unit, integration, and system acceptance testing (`>=80%` coverage), resolve identified defects, verify Docker release rollback, and finalize project documentation.  
 **Committed Capacity:** `23 Story Points` (5 issues — 100% Completed)
 

@@ -1,8 +1,8 @@
 # Sprint 3 Planning Record — PropView Real Estate System
 
 **Sprint Window:** `30 Kas 2026 – 14 Ara 2026` (2 Weeks)  
-**Scrum Master:** Elif  
-**Product Owner:** Gamze  
+**Scrum Master:** 220315098 - Elif Yalvaç
+**Product Owner:** 220316043 - Gamze Nur Asiltürk
 **Sprint Goal:** Build the React user interface (Property Listings, Viewing Request Form, Appointment Status Dashboard) and integrate all frontend flows with the FastAPI backend.  
 **Committed Capacity:** `25 Story Points` (5 issues)
 

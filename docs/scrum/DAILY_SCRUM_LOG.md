@@ -1,7 +1,7 @@
 # Daily Scrum Log — PropView Real Estate Appointment System
 
-**Scrum Master:** Elif  
-**Team Members:** Gamze (PO), Elif (SM), Ahmet (DevOps), Batu (Backend), Furuk (Backend), Nisa (Frontend), Mehmet (Frontend)  
+**Scrum Master:** 220315098 - Elif Yalvaç
+**Team Members:** 220315048 - Ahmet Bozkurt (DevOps), 220315019 - Batuhan Biçen (Backend), 220315098 - Elif Yalvaç (SM), 220316043 - Gamze Nur Asiltürk (PO), 220316044 - Nisa Şanverdi (Frontend), 220315036 - Faruk Furkan Çiftçi (Backend), 220315061 - Mehmet Karaçelik (Frontend)
 **Cadence:** Mon / Wed / Fri / Sat (15-minute async + sync standups)
 
 ---

@@ -3,8 +3,8 @@
 **Repository:** `Ahmetb0/real-estate-backend`  
 **Tech Stack:** C# / .NET (`RealEstate.Core`, `RealEstate.Api`, `RealEstate.Tests` — xUnit)  
 **Feature / Story:** `SCRUM-12` — Adjacent Viewing Appointment Boundary Validation (`REQ-05`)  
-**Author / Assignee:** Elif Yalvaç (`@elifyalvac`)  
-**Peer Reviewer & Merger:** Batuhan  
+**Author / Assignee:** 220315098 - Elif Yalvaç (`@elifyalvac`)
+**Peer Reviewer & Merger:** 220315019 - Batuhan Biçen
 **Pull Request:** `#1` — `feat(SCRUM-12): Implement adjacent appointments rule & TDD tests` (Status: **Merged** into `main`)
 
 ---
