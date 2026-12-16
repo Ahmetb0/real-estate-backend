@@ -3,8 +3,9 @@
 | Alan | Deger |
 | :--- | :--- |
 | Backlog sahibi | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Son guncelleme | 15.12.2026 |
+| Son guncelleme | 16.12.2026 |
 | Oncelik yontemi | Must / Should / Could |
+| Gereksinim kaynagi | [`REQUIREMENTS.md`](REQUIREMENTS.md) |
 
 Backlog sirasi urun degerini ve teknik bagimliliklari gosterir. Ustteki tamamlanmamis madde ilk adaydir.
 
@@ -20,6 +21,23 @@ Backlog sirasi urun degerini ve teknik bagimliliklari gosterir. Ustteki tamamlan
 | 8 | US-08 | Bir kullanici olarak favori ilanlarimi saklamak istiyorum; boylece daha sonra karsilastirabilirim. | Should | 5 SP | Backlog |
 | 9 | US-09 | Bir yonetici olarak uygunsuz ilanlari yonetmek istiyorum; boylece platform kalitesini koruyabilirim. | Should | 8 SP | Backlog |
 | 10 | US-10 | Bir kullanici olarak haritada ilanlari gormek istiyorum; boylece konuma gore arama yapabilirim. | Could | 8 SP | Backlog |
+
+## Gereksinim Izlenebilirligi
+
+| User Story | Ilgili Gereksinimler |
+| :--- | :--- |
+| US-01 | REQ-01, NFR-02, NFR-04 |
+| US-02 | REQ-02, REQ-14, NFR-03, NFR-04 |
+| US-03 | REQ-03, REQ-16, NFR-01, NFR-05 |
+| US-04 | REQ-04, REQ-15, NFR-01, NFR-05 |
+| US-05 | REQ-05, REQ-16, NFR-01, NFR-04 |
+| US-06 | REQ-06, REQ-07, REQ-08, REQ-14, REQ-15, NFR-03, NFR-04 |
+| US-07 | REQ-09, REQ-10, REQ-11, REQ-12, REQ-14, REQ-15, NFR-03, NFR-04, NFR-07 |
+| US-08 | Sonraki asama - Favoriler |
+| US-09 | REQ-13, REQ-14, REQ-15, NFR-03 |
+| US-10 | Sonraki asama - Harita entegrasyonu |
+
+NFR-06 ve NFR-08 tum backlog maddeleri icin gecerlidir.
 
 ## Kabul Kriterleri
 

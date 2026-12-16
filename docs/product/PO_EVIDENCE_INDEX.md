@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Product Owner | 220316043 - Gamze Nur Asiltürk |
 | Proje | Real Estate Site |
-| Son guncelleme | 15.12.2026 |
+| Son guncelleme | 16.12.2026 |
 
 Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin hazirlanmistir.
 
@@ -12,6 +12,7 @@ Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin ha
 | :--- | :--- | :--- | :--- |
 | Product Vision | [`PRODUCT_VISION.md`](PRODUCT_VISION.md) | Problem, hedef kullanici, deger onerisi ve basari olcutlerinin belirlenmesi | Hazir |
 | MVP Scope | [`MVP_SCOPE.md`](MVP_SCOPE.md) | Ilk surum kapsaminda olan ve olmayan ozelliklerin ayrilmasi | Hazir |
+| Software Requirements | [`REQUIREMENTS.md`](REQUIREMENTS.md) | `REQ-01`-`REQ-16` ve `NFR-01`-`NFR-08` gereksinimlerinin tanimlanmasi | Ekip onayina hazir |
 | Product Backlog | [`PRODUCT_BACKLOG.md`](PRODUCT_BACKLOG.md) | User story, oncelik, tahmin ve kabul kriterlerinin tanimlanmasi | Hazir |
 | Team Roles | [`TEAM_ROLES.md`](TEAM_ROLES.md) | Rol, sorumluluk ve karar yetkilerinin aciklanmasi | Hazir |
 | Technology Decision | [`TECHNOLOGY_DECISION.md`](TECHNOLOGY_DECISION.md) | `.NET + React` karari ve FastAPI gecis kosullarinin kaydi | Hazir |
@@ -25,15 +26,17 @@ Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin ha
 
 1. Product Vision ile urunun neden yapildigini acikla.
 2. MVP Scope ile sinirlari goster.
-3. Product Backlog uzerinden onceliklendirme ve kabul kriterlerinden ornek ver.
-4. Team Roles ile gorev dagilimini goster.
-5. Kickoff Record ile kararlarin kayda alindigini goster.
-6. Sprint Review ve Product Acceptance Log ile gelistirilen isleri nasil kabul edecegini acikla.
+3. Software Requirements ile sistemin yapmasi gerekenleri acikla.
+4. Product Backlog uzerinden onceliklendirme ve kabul kriterlerinden ornek ver.
+5. Team Roles ile gorev dagilimini goster.
+6. Kickoff Record ile kararlarin kayda alindigini goster.
+7. Sprint Review ve Product Acceptance Log ile gelistirilen isleri nasil kabul edecegini acikla.
 
 ## Kanit Tamamlama Kontrol Listesi
 
 - [x] Product Vision tarih ve sahip bilgisi iceriyor.
 - [x] MVP kapsami acikca sinirlandirildi.
+- [x] Fonksiyonel ve fonksiyonel olmayan gereksinimler numaralandirildi.
 - [x] Backlog onceliklendirildi ve kabul kriterleri yazildi.
 - [x] Roller ve karar yetkileri belirlendi.
 - [x] Teknoloji karari ve alternatif gecis kosullari kaydedildi.

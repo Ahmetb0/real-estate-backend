@@ -28,6 +28,7 @@ FastAPI yalnizca ogretim elemani onayi ve ekip karari sonrasinda alternatif olar
 - [Product Owner Evidence Index](docs/product/PO_EVIDENCE_INDEX.md)
 - [Product Vision](docs/product/PRODUCT_VISION.md)
 - [MVP Scope](docs/product/MVP_SCOPE.md)
+- [Software Requirements](docs/product/REQUIREMENTS.md)
 - [Product Backlog](docs/product/PRODUCT_BACKLOG.md)
 - [Team Roles](docs/product/TEAM_ROLES.md)
 - [Technology Decision](docs/product/TECHNOLOGY_DECISION.md)
