@@ -1,41 +1,75 @@
+using Microsoft.EntityFrameworkCore;
+using RealEstate.Api.Persistence;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Data Source=data/realestate.db";
+
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<RealEstateDbContext>(options =>
+    options.UseSqlite(connectionString));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+using (var scope = app.Services.CreateScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<RealEstateDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("DatabaseInitializer");
+    await DatabaseInitializer.InitializeAsync(dbContext, logger);
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-
-var summaries = new[]
+app.MapGet("/health", async (RealEstateDbContext dbContext, CancellationToken cancellationToken) =>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+    var canConnect = await dbContext.Database.CanConnectAsync(cancellationToken);
+    var payload = new
+    {
+        status = canConnect ? "Healthy" : "Unhealthy",
+        timestampUtc = DateTime.UtcNow,
+        database = new
+        {
+            provider = "SQLite",
+            connected = canConnect
+        }
+    };
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
+    return canConnect
+        ? Results.Ok(payload)
+        : Results.Json(payload, statusCode: StatusCodes.Status503ServiceUnavailable);
 })
-.WithName("GetWeatherForecast");
+.WithName("GetHealth");
+
+app.MapGet("/api/properties", async (RealEstateDbContext dbContext, CancellationToken cancellationToken) =>
+{
+    var properties = await dbContext.Properties
+        .AsNoTracking()
+        .Include(p => p.Agent)
+        .OrderBy(p => p.Id)
+        .Select(p => new
+        {
+            p.Id,
+            p.Title,
+            p.City,
+            p.ListingType,
+            p.Price,
+            p.Currency,
+            p.Bedrooms,
+            p.AreaSqm,
+            p.IsAvailable,
+            AgentName = p.Agent != null ? p.Agent.FullName : string.Empty
+        })
+        .ToListAsync(cancellationToken);
+
+    return Results.Ok(properties);
+})
+.WithName("GetProperties");
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+public partial class Program { }

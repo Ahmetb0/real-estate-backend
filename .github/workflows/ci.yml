@@ -8,22 +8,66 @@ on:
 
 jobs:
   build-and-test:
+    name: Build & Test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x" # Ekibin kurulu sürümüne göre 8.0.x veya 10.0.x
+          dotnet-version: "9.0.x"
+
       - name: Restore dependencies
         run: dotnet restore
+
       - name: Build
         run: dotnet build --no-restore --configuration Release
+
       - name: Test with Coverage
         run: dotnet test --no-build --configuration Release --collect:"XPlat Code Coverage" --logger "trx;LogFileName=test-results.trx"
+
       - name: Publish Test Results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: backend-test-results
           path: "**/TestResults/**"
+
+  package:
+    name: Package & Container Smoke Test
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose configuration
+        run: docker compose config --quiet
+
+      - name: Build Docker image
+        run: docker build -t real-estate-api:${{ github.sha }} -t real-estate-api:latest .
+
+      - name: Run container and verify /health endpoint
+        run: |
+          docker run -d --name real-estate-smoke -p 8080:8080 \
+            -e ASPNETCORE_ENVIRONMENT=Production \
+            -e ConnectionStrings__DefaultConnection="Data Source=/app/data/realestate.db" \
+            real-estate-api:${{ github.sha }}
+
+          for i in $(seq 1 20); do
+            if response=$(curl --fail --silent http://localhost:8080/health); then
+              echo "Health check response: $response"
+              echo "$response" | grep -q '"status":"Healthy"'
+              echo "$response" | grep -q '"connected":true'
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "Container health check failed. Logs:"
+          docker logs real-estate-smoke
+          exit 1
+
+      - name: Stop and remove smoke test container
+        if: always()
+        run: docker rm -f real-estate-smoke || true
