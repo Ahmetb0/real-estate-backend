@@ -1,8 +1,8 @@
 # Sprint 2 Planning Record — PropView Real Estate System
 
 **Sprint Window:** `16 Kas 2026 – 30 Kas 2026` (2 Weeks)  
-**Scrum Master:** Elif  
-**Product Owner:** Gamze  
+**Scrum Master:** 220315098 - Elif Yalvaç
+**Product Owner:** 220316043 - Gamze Nur Asiltürk
 **Sprint Goal:** Implement relational database schema, authentication/authorization rules, full Property & Appointment management APIs, and the Sprint 2 late-cancellation approval workflow (`REQ-12`).  
 **Committed Capacity:** `25 Story Points` (5 issues)
 

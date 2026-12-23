@@ -3,11 +3,13 @@
 - **Sprint Duration:** 2 Weeks (Week 1 – Week 2)
 - **Sprint Goal:** Establish core project infrastructure (Git, CI/CD, Jira, Docker), finalize initial SRS and UML models, and deliver a working MVP slice for property listing and viewing appointment booking with initial TDD cycles.
 - **Team Roles:**
-  - **Gamze:** Product Owner + Developer
-  - **Elif:** Scrum Master + Developer
-  - **Ahmet:** DevOps + Developer
-  - **Batu & Furuk:** Backend Developers
-  - **Nisa & Mehmet:** Frontend Developers
+  - **220315048 - Ahmet Bozkurt:** DevOps + Developer
+  - **220315019 - Batuhan Biçen:** Backend Developer
+  - **220315098 - Elif Yalvaç:** Scrum Master + Developer
+  - **220316043 - Gamze Nur Asiltürk:** Product Owner + Developer
+  - **220316044 - Nisa Şanverdi:** Frontend Developer
+  - **220315036 - Faruk Furkan Çiftçi:** Backend Developer
+  - **220315061 - Mehmet Karaçelik:** Frontend Developer
 - **Team Capacity & Cadence:** 7 developers working on university schedules; synchronized Daily Scrums conducted every Monday, Wednesday, Friday, and Saturday.
 
 ## Sprint 1 Backlog Items (Jira Board)

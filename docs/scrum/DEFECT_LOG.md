@@ -1,6 +1,6 @@
 # Defect Log — PropView Real Estate Appointment System
 
-**Maintained by:** Elif (Scrum Master) & Ahmet (DevOps)  
+**Maintained by:** 220315098 - Elif Yalvaç (Scrum Master) & 220315048 - Ahmet Bozkurt (DevOps)
 **Linked Jira Task:** `SCRUM-33`  
 
 | Defect ID | Found Date | Sprint | Linked Req / Issue | Summary | Root Cause | Resolution & Regression Test | Status |

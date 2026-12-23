@@ -1,7 +1,7 @@
 # Sprint Review & Retrospective Log — PropView
 
-**Facilitator:** Elif (Scrum Master)  
-**Participants:** Gamze, Elif, Ahmet, Batu, Furuk, Nisa, Mehmet  
+**Facilitator:** 220315098 - Elif Yalvaç (Scrum Master)
+**Participants:** 220315048 - Ahmet Bozkurt, 220315019 - Batuhan Biçen, 220315098 - Elif Yalvaç, 220316043 - Gamze Nur Asiltürk, 220316044 - Nisa Şanverdi, 220315036 - Faruk Furkan Çiftçi, 220315061 - Mehmet Karaçelik
 
 ---
 
