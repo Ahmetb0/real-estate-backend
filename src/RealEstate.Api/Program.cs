@@ -1,15 +1,38 @@
 using Microsoft.EntityFrameworkCore;
 using RealEstate.Api.Persistence;
 
+const string FrontendCorsPolicy = "FrontendCors";
+
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=data/realestate.db";
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>();
+
+if (allowedOrigins is null || allowedOrigins.Length == 0)
+{
+    var rawOrigins = builder.Configuration["Cors:AllowedOrigins"];
+    allowedOrigins = !string.IsNullOrWhiteSpace(rawOrigins)
+        ? rawOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        : ["http://localhost:5173"];
+}
+
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<RealEstateDbContext>(options =>
     options.UseSqlite(connectionString));
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(FrontendCorsPolicy, policy =>
+    {
+        policy.WithOrigins(allowedOrigins)
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 
 var app = builder.Build();
 
@@ -24,6 +47,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+
+app.UseCors(FrontendCorsPolicy);
 
 app.MapGet("/health", async (RealEstateDbContext dbContext, CancellationToken cancellationToken) =>
 {
