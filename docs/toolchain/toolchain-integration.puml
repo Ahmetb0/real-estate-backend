@@ -1,0 +1,52 @@
+@startuml
+title Real Estate System - Toolchain & DevOps Integration
+top to bottom direction
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+package "1. Planning & Documentation" as Plan {
+  component "Jira\n(Scrum Board, Backlog,\nIssue IDs: RE-XX)" as Jira
+  component "Shared Documentation\n(GitHub docs/ / Confluence:\nSRS, UML, Evidence Index)" as Docs
+}
+
+package "2. Local Development & TDD" as Dev {
+  component "Backend (.NET + xUnit)\nCore Rules, Integration Tests,\nCoverlet Coverage" as BE
+  component "Frontend (React + Vite + TSX)\nOxlint, Vitest,\nTesting Library" as FE
+}
+
+package "3. Version Control & Peer Review (GitHub)" as VCS {
+  component "real-estate-backend\n(Protected main + PR Review)" as RepoBE
+  component "real-estate-frontend\n(Protected main + PR Review)" as RepoFE
+}
+
+package "4. Continuous Integration (GitHub Actions)" as CI {
+  component "Backend CI\n(dotnet build, xUnit, Coverage,\nTest Artifacts)" as CIBE
+  component "Frontend CI\n(npm ci, Oxlint, Vite Build,\nVitest)" as CIFE
+}
+
+package "5. Packaging & Test Deployment" as Ops {
+  component "Docker & Docker Compose\n(.NET API + PostgreSQL + React)" as Docker
+  component "Operational Verification\n(/health, Seed Data,\nRollback & Recovery)" as Health
+}
+
+Jira --> BE : Assigns Sprint tasks (RE-XX)
+Jira --> FE : Assigns Sprint tasks (RE-XX)
+Docs ..> Jira : Links SRS & Change Log
+
+BE --> RepoBE : Feature branch & PR\n(Red-Green-Refactor commits)
+FE --> RepoFE : Feature branch & PR\n(Red-Green-Refactor commits)
+
+RepoBE --> CIBE : Triggers on Push / PR
+RepoFE --> CIFE : Triggers on Push / PR
+
+CIBE --> RepoBE : Status check (Pass/Fail)\nGates merge to main
+CIFE --> RepoFE : Status check (Pass/Fail)\nGates merge to main
+
+RepoBE --> Docker : Versioned Git Tag (vX.Y.Z)\nPackages API & DB
+RepoFE --> Docker : Versioned Git Tag (vX.Y.Z)\nPackages UI bundle
+Docker --> Health : Verifies startup &\nrollback readiness
+
+CIBE ..> Docs : Records CI runs &\nfailure evidence
+CIFE ..> Docs : Records CI runs &\nfailure evidence
+@enduml

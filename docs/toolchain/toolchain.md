@@ -1,0 +1,8 @@
+Capability,Selected Tool,Purpose & Need,Integration & Traceability
+Work Management,Jira,"Manages Product Backlog, 3 two-week Sprints, Scrum board, and Defect Log","Every requirement/task receives a unique ID (RE-XX) referenced in Git branches, commits, and PRs"
+Shared Documentation,GitHub docs/ (Markdown) / Confluence,"Stores versioned SRS, UML diagrams, Change Log, CI evidence, and Setup Guide",Version-controlled alongside code and indexed in the final Evidence Index
+Version Control & Review,"Git & GitHub (2 repos: real-estate-backend, real-estate-frontend)",Isolates backend/frontend workflows while enforcing peer review and history,main branch protected; requires ≥1 peer approval and green CI status check (build-and-test)
+Backend Build & TDD,.NET CLI + xUnit + Coverlet,"Executes Red–Green–Refactor unit tests, integration tests, and ≥80% core line coverage",Runs locally during TDD and automatically inside Backend CI
+"Frontend Build, Lint & TDD",Vite + TypeScript (TSX) + Oxlint + Vitest,"Ensures type safety, fast linting, and automated component/rule tests","Runs locally (npm run lint, npm test) and automatically inside Frontend CI"
+Continuous Integration,GitHub Actions (.github/workflows/ci.yml),"Pipeline-as-code for automated build, lint, test, and artifact reporting",Triggered on every push and pull_request to main; publishes test artifacts even on failure
+Packaging & Test Delivery,Docker & Docker Compose (PostgreSQL + API + UI),"Provides reproducible local/test deployment, seed data, /health check, and rollback","Tied to versioned Git release tags (v0.1.0, v1.0.0) after CI passes"
