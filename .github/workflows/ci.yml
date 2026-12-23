@@ -3,6 +3,8 @@ name: Backend CI
 on:
   push:
     branches: [main]
+    tags:
+      - "v*"
   pull_request:
     branches: [main]
 
@@ -44,8 +46,21 @@ jobs:
       - name: Validate Docker Compose configuration
         run: docker compose config --quiet
 
-      - name: Build Docker image
-        run: docker build -t real-estate-api:${{ github.sha }} -t real-estate-api:latest .
+      - name: Build and tag Docker image with source revision
+        run: |
+          IMAGE_TAGS="-t real-estate-api:latest -t real-estate-api:${{ github.sha }}"
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            IMAGE_TAGS="${IMAGE_TAGS} -t real-estate-api:${{ github.ref_name }}"
+          fi
+
+          echo "Building image for source revision ${{ github.sha }} (ref: ${{ github.ref_name }})"
+          docker build \
+            --label "org.opencontainers.image.revision=${{ github.sha }}" \
+            --label "org.opencontainers.image.version=${{ github.ref_name }}" \
+            ${IMAGE_TAGS} \
+            .
+
+          docker images real-estate-api
 
       - name: Run container and verify /health endpoint
         run: |
