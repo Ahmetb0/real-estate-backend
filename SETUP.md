@@ -1,0 +1,180 @@
+# Setup, Operations & Recovery Guide
+
+This guide explains how to set up, run, test, reset, and roll back the `real-estate-backend` (.NET 9.0 + SQLite) service from scratch.
+
+## 1. Prerequisites
+
+- **Git** (2.x+)
+- **.NET 9.0 SDK** (`dotnet --version` should report `9.0.x`)
+- **Docker** and **Docker Compose** (v2+, required for containerized runs)
+- **curl** (for smoke testing `/health` and `/api/properties`)
+
+## 2. Configuration & Safe Logging
+
+Default non-sensitive configuration lives in `src/RealEstate.Api/appsettings.json`, and an annotated reference template is provided in `src/RealEstate.Api/appsettings.Example.json`.
+
+- **Local override (optional):** Copy `src/RealEstate.Api/appsettings.Example.json` to `src/RealEstate.Api/appsettings.Development.json` (ignored by `.gitignore`) if you want custom local settings.
+- **Environment variable override:** You can override the SQLite path without modifying files:
+  ```bash
+  export ConnectionStrings__DefaultConnection="Data Source=data/realestate.db"
+  ```
+- **Security & Logging Policy:**
+  - Never commit credentials, secrets, `.env` files, `appsettings.Development.json`, or SQLite database files (`*.db`, `*.db-shm`, `*.db-wal`, `data/`).
+  - EF Core sensitive data logging is disabled and log levels default to `Information` (`Warning` for ASP.NET Core and EF Core SQL commands) so sensitive values are not written to logs.
+
+## 3. Running Locally (.NET SDK)
+
+From the repository root:
+
+```bash
+# Restore dependencies
+dotnet restore
+
+# Build the entire solution
+dotnet build --no-restore
+
+# Run all unit and integration tests
+dotnet test --no-build
+
+# Start the API locally (defaults to http://localhost:5150)
+dotnet run --project src/RealEstate.Api
+```
+
+On first startup, the API automatically creates `data/realestate.db` (if missing), initializes the SQLite schema, and inserts repeatable synthetic seed data (fake agents, sample property listings, and sample viewing appointments).
+
+## 4. Running with Docker Compose
+
+Build and start the containerized API with persistent SQLite storage via the `realestate_data` named volume:
+
+```bash
+docker compose up --build -d
+```
+
+Useful container management commands:
+
+```bash
+# Check container status and Docker healthcheck state
+docker compose ps
+
+# Follow API logs
+docker compose logs -f api
+
+# Stop containers while preserving the SQLite volume
+docker compose down
+```
+
+The API listens on `http://localhost:8080`.
+
+## 5. Smoke Testing (`/health` & Seed Data)
+
+Verify the service is running and connected to SQLite:
+
+```bash
+# Docker Compose (port 8080)
+curl -i http://localhost:8080/health
+
+# Local dotnet run (default HTTP profile on port 5150)
+curl -i http://localhost:5150/health
+```
+
+Expected HTTP `200 OK` JSON response:
+
+```json
+{
+  "status": "Healthy",
+  "timestampUtc": "2026-12-23T18:30:00.0000000Z",
+  "database": {
+    "provider": "SQLite",
+    "connected": true
+  }
+}
+```
+
+You can also confirm that synthetic seed data is available:
+
+```bash
+curl -s http://localhost:8080/api/properties
+```
+
+## 6. Synthetic Data Reset Procedure
+
+All seeded records are synthetic placeholders (using `@example.test` addresses and sample property names). To wipe the database and regenerate a clean seeded state:
+
+### Option A: Local SQLite Reset
+
+Stop the running API process (`Ctrl+C`), remove the SQLite files, and restart:
+
+```bash
+# Linux / macOS / Git Bash
+./scripts/reset-db.sh
+dotnet run --project src/RealEstate.Api
+```
+
+```powershell
+# Windows PowerShell
+.\scripts\reset-db.ps1
+dotnet run --project src/RealEstate.Api
+```
+
+Or run the raw command directly:
+
+```bash
+rm -f data/realestate.db data/realestate.db-shm data/realestate.db-wal
+dotnet run --project src/RealEstate.Api
+```
+
+### Option B: Docker Compose Reset (Named Volume)
+
+```bash
+# Stops the container, deletes the realestate_data volume, rebuilds, and re-seeds
+docker compose down -v
+docker compose up --build -d
+```
+
+Or use the helper script:
+
+```bash
+./scripts/reset-db.sh --docker        # Linux / macOS / Git Bash
+.\scripts\reset-db.ps1 -Docker        # Windows PowerShell
+```
+
+## 7. CI Pipeline Release Gate
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every `push` and `pull_request` to `main`:
+
+1. **`build-and-test`**: Restores, builds in `Release` mode, executes `dotnet test` with `XPlat Code Coverage` and TRX reporting, and uploads `TestResults` artifacts with `if: always()`.
+2. **`package`** (`needs: build-and-test`): Validates `docker-compose.yml`, builds the Docker image tagged with the commit SHA, starts a container, and verifies `GET /health` returns HTTP 200 with `"status":"Healthy"`. Any build or test failure blocks this job from running.
+
+## 8. Rollback & Data Compatibility
+
+### Rolling Back Code or Container Image
+
+1. **Identify the last known good release tag or commit:**
+   ```bash
+   git tag --sort=-creatordate
+   ```
+2. **Stop the currently running service** before restoring or switching versions so no writes occur during rollback:
+   ```bash
+   docker compose down
+   ```
+3. **Check out the previous release tag** (or redeploy the previously tagged Docker image, e.g., `real-estate-api:<previous-sha-or-tag>`):
+   ```bash
+   git checkout <previous-tag>
+   docker compose up --build -d
+   ```
+4. **Verify health after rollback:**
+   ```bash
+   curl -f http://localhost:8080/health
+   ```
+
+### SQLite Backup & Schema Compatibility Guidelines
+
+- **Back up before upgrades:** Before deploying a release that changes the database schema, stop writes (or stop the container) and copy the SQLite database file from the volume:
+  ```bash
+  docker compose stop api
+  docker run --rm -v real-estate-backend_realestate_data:/data -v "$(pwd)/backups:/backups" alpine \
+    cp /data/realestate.db "/backups/realestate-$(date -u +%Y%m%dT%H%M%SZ).db"
+  docker compose start api
+  ```
+- **Prefer backward-compatible (additive) schema changes:** Adding nullable columns or new tables allows an older application release to continue reading existing tables safely if a rollback is needed.
+- **Handling breaking schema changes on rollback:** Because SQLite `EnsureCreated` does not downgrade an altered schema, rolling back past a breaking schema change requires restoring the pre-upgrade `.db` backup file (or resetting the volume with `docker compose down -v` in non-production/synthetic environments) before starting the older image.

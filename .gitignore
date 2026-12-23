@@ -483,6 +483,12 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# ASP.NET Core local overrides (keep appsettings.json / Development in repo)
+# ASP.NET Core local configuration and SQLite runtime files
+appsettings.Development.json
+**/appsettings.Development.json
 appsettings.*.local.json
 **/appsettings.Local.json
+*.db
+*.db-shm
+*.db-wal
+data/
