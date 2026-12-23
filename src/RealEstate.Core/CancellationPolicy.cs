@@ -11,7 +11,7 @@ public class CancellationPolicy
 
     public bool CanCancel(DateTime viewingStartUtc)
     {
-        // Not implemented yet — intentionally returns true to trigger RED phase
-        return true;
+        var remaining = viewingStartUtc - _clock.UtcNow;
+        return remaining >= TimeSpan.FromHours(24);
     }
 }
