@@ -22,7 +22,7 @@
 - **Ahmet (DevOps):** Docker Compose (`backend` + `db`) health checks verified; simulated broken CI build and fixed lint rule.
 - **Batu & Furuk (Backend):** Completed property seed data (`SCRUM-10`) and core overlap detection logic (`SCRUM-11`).
 - **Nisa & Mehmet (Frontend):** Implemented booking form validation (`SCRUM-14`) and status guard helpers (`SCRUM-15`) with Vitest.
-- **Blockers:** CORS headers needed on FastAPI so local Vite dev server can call `/properties`; Batu added `CORSMiddleware` to `app/main.py`.
+- **Blockers:** CORS headers needed on .NET 9 Web API so local Vite dev server can call /api/properties; Batu configured CORS policy in Program.cs.
 
 ### 2026-11-14 (Saturday — Sprint 1 Wrap-Up)
 - **All Team:** All 12 Sprint 1 issues (`SCRUM-5` through `SCRUM-16`) passed peer PR review and green CI checks. Ready for Sprint 1 Review.
@@ -35,7 +35,7 @@
 - **Batu (Backend):** Designed relational schema relationships and constraints (`SCRUM-17`) and expanded property filtering endpoints (`SCRUM-20`).
 - **Furuk (Backend):** Started user registration and login endpoint validation (`SCRUM-18`).
 - **Gamze (PO):** Implemented Sprint 2 Change Challenge (`REQ-12`): routing cancellation requests `< 2 hours` before `start_time` to `PENDING_LATE_CANCEL` (`SCRUM-19`).
-- **Elif (SM):** Connected appointment creation, conflict detection, and slot-release endpoints in `app/main.py` (`SCRUM-21`).
+- **Elif (SM):** Connected appointment creation, conflict detection, and slot-release endpoints in Endpoints/AppointmentEndpoints.cs and Program.cs (`SCRUM-21`).
 - **Blockers:** Timezone-naive vs timezone-aware `datetime` comparison caused `TypeError` in deadline test (`DEF-02`); resolved by normalizing timestamps.
 
 ### 2026-11-28 (Saturday — Sprint 2 Wrap-Up)
