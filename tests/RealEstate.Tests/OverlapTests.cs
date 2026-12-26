@@ -101,4 +101,48 @@ public class OverlapTests
 
         Assert.False(_checker.HasOverlap(candidate, existingSlots));
     }
+
+    [Fact]
+    public void AreOverlapping_WhenCandidateEndEqualsStart_ThrowsArgumentException()
+    {
+        var existing = new ViewingSlot(Utc(10, 0), Utc(11, 0), PropertyId: 1);
+        var invalidCandidate = new ViewingSlot(Utc(11, 0), Utc(11, 0), PropertyId: 1);
+
+        Assert.Throws<ArgumentException>(() => _checker.AreOverlapping(existing, invalidCandidate));
+    }
+
+    [Fact]
+    public void AreOverlapping_WhenCandidateEndBeforeStart_ThrowsArgumentException()
+    {
+        var existing = new ViewingSlot(Utc(10, 0), Utc(11, 0), PropertyId: 1);
+        var invalidCandidate = new ViewingSlot(Utc(12, 0), Utc(11, 0), PropertyId: 1);
+
+        Assert.Throws<ArgumentException>(() => _checker.AreOverlapping(existing, invalidCandidate));
+    }
+
+    [Fact]
+    public void AreOverlapping_WhenExistingSlotHasInvalidInterval_ThrowsArgumentException()
+    {
+        var invalidExisting = new ViewingSlot(Utc(11, 0), Utc(10, 0), PropertyId: 1);
+        var candidate = new ViewingSlot(Utc(12, 0), Utc(13, 0), PropertyId: 1);
+
+        Assert.Throws<ArgumentException>(() => _checker.AreOverlapping(invalidExisting, candidate));
+    }
+
+    [Fact]
+    public void HasOverlap_WhenExistingSlotsIsNull_ThrowsArgumentNullException()
+    {
+        var candidate = new ViewingSlot(Utc(10, 0), Utc(11, 0), PropertyId: 1);
+
+        Assert.Throws<ArgumentNullException>(() => _checker.HasOverlap(candidate, null!));
+    }
+
+    [Fact]
+    public void HasOverlap_WhenCandidateHasInvalidInterval_ThrowsArgumentException()
+    {
+        var invalidCandidate = new ViewingSlot(Utc(11, 0), Utc(11, 0), PropertyId: 1);
+
+        Assert.Throws<ArgumentException>(() =>
+            _checker.HasOverlap(invalidCandidate, Array.Empty<ViewingSlot>()));
+    }
 }
