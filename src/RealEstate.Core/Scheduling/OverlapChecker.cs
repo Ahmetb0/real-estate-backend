@@ -9,13 +9,16 @@ public class OverlapChecker
 {
     public bool AreOverlapping(ViewingSlot existing, ViewingSlot candidate)
     {
-        // RED-phase stub: overlap detection not implemented yet.
-        return false;
+        if (existing.PropertyId != candidate.PropertyId)
+        {
+            return false;
+        }
+
+        return existing.StartUtc < candidate.EndUtc && candidate.StartUtc < existing.EndUtc;
     }
 
     public bool HasOverlap(ViewingSlot candidate, IEnumerable<ViewingSlot> existingSlots)
     {
-        // RED-phase stub: overlap detection not implemented yet.
-        return false;
+        return existingSlots.Any(existing => AreOverlapping(existing, candidate));
     }
 }
