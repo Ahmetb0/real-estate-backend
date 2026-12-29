@@ -34,7 +34,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetProperties_ReturnsAllSeededPropertiesOrderedById()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
 
         var response = await client.GetAsync("/api/properties");
 
@@ -56,7 +56,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetProperties_FilterByCity_IsCaseInsensitive()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
 
         var exactResponse = await client.GetAsync("/api/properties?city=Izmir");
         var lowerResponse = await client.GetAsync("/api/properties?city=izmir");
@@ -83,7 +83,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetProperties_FilterByMaxPrice_AndCombinedWithCity_ReturnsMatchingProperties()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
 
         var maxPriceResponse = await client.GetAsync("/api/properties?maxPrice=5000");
         Assert.Equal(HttpStatusCode.OK, maxPriceResponse.StatusCode);
@@ -106,7 +106,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetPropertyById_ReturnsOkForExisting_AndNotFoundForMissing()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
 
         var existingResponse = await client.GetAsync("/api/properties/1");
         Assert.Equal(HttpStatusCode.OK, existingResponse.StatusCode);
@@ -123,7 +123,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task CreateProperty_WithValidPayload_ReturnsCreatedAndPersists()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
 
         var request = new CreatePropertyRequest
         {
@@ -163,7 +163,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task CreateProperty_WithInvalidPayload_ReturnsBadRequestWithValidationErrors()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
 
         var invalidRequest = new CreatePropertyRequest
         {
@@ -190,7 +190,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task UpdateProperty_UpdatesExisting_RejectsInvalid_AndReturnsNotFoundForMissing()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
 
         var updateRequest = new UpdatePropertyRequest
         {
@@ -237,7 +237,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task DeleteProperty_DeletesExisting_AndSubsequentGetReturnsNotFound()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
 
         var deleteResponse = await client.DeleteAsync("/api/properties/1");
         Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
@@ -252,7 +252,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task DatabaseSchema_EnforcesUniqueUserEmail_AndPersistsAppointmentStatuses()
     {
-        using var client = _factory.CreateClient();
+        using var client = await TestSession.Login(_factory, "Agent");
         _ = await client.GetAsync("/health");
 
         using var scope = _factory.Services.CreateScope();

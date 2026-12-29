@@ -15,6 +15,7 @@ public class ViewingAppointment
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; }
     public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
+    public AppointmentStatus? StatusBeforeLateCancel { get; set; }
     public string? Notes { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }

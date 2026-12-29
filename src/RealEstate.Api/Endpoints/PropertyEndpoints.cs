@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Api.Authorization;
 using RealEstate.Api.Contracts;
 using RealEstate.Api.Persistence;
 using RealEstate.Api.Persistence.Entities;
@@ -9,10 +10,15 @@ public static class PropertyEndpoints
 {
     public static RouteGroupBuilder MapPropertyEndpoints(this WebApplication app)
     {
-        var group = app.MapGroup("/api/properties")
-            .WithTags("Properties");
+        app.MapGet("/api/listings", (string? city, decimal? maxPrice, RealEstateDbContext db, CancellationToken ct)
+            => GetPropertiesAsync(city, maxPrice, db, ct, availableOnly: true));
 
-        group.MapGet("/", GetPropertiesAsync)
+        var group = app.MapGroup("/api/properties")
+            .WithTags("Properties")
+            .RequireAuthorization(RealEstateAuthorization.ManageProperties);
+
+        group.MapGet("/", (string? city, decimal? maxPrice, RealEstateDbContext db, CancellationToken ct)
+            => GetPropertiesAsync(city, maxPrice, db, ct, availableOnly: false))
             .WithName("GetProperties");
 
         group.MapGet("/{id:int}", GetPropertyByIdAsync)
@@ -34,11 +40,13 @@ public static class PropertyEndpoints
         string? city,
         decimal? maxPrice,
         RealEstateDbContext dbContext,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, bool availableOnly)
     {
         var query = dbContext.Properties
             .AsNoTracking()
             .AsQueryable();
+
+        if (availableOnly) query = query.Where(p => p.IsAvailable);
 
         if (!string.IsNullOrWhiteSpace(city))
         {

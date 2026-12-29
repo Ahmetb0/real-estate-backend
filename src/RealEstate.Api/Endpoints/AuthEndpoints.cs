@@ -1,5 +1,5 @@
 using System.Net.Mail;
-using System.Security.Cryptography;
+using System.Security.Claims;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -21,8 +21,6 @@ public static class AuthEndpoints
 
     public static void MapAuthEndpoints(this WebApplication app)
     {
-        var tokens = new EphemeralDataProtectionProvider()
-            .CreateProtector("RealEstate.Auth.v1").ToTimeLimitedDataProtector();
         var auth = app.MapGroup("/api/auth");
 
         auth.MapPost("/register", async (Registration input, RealEstateDbContext db, CancellationToken ct) =>
@@ -50,7 +48,7 @@ public static class AuthEndpoints
             return Results.Json(Profile(user), statusCode: 201);
         });
 
-        auth.MapPost("/login", async (Login input, RealEstateDbContext db, CancellationToken ct) =>
+        auth.MapPost("/login", async (Login input, ITimeLimitedDataProtector tokens, RealEstateDbContext db, CancellationToken ct) =>
         {
             var email = NormalizeEmail(input.Email);
             if (string.IsNullOrEmpty(email) || email.Length > 160 ||
@@ -66,27 +64,12 @@ public static class AuthEndpoints
             return Results.Ok(new { token, expiresAtUtc, user = Profile(user) });
         });
 
-        auth.MapGet("/me", async (HttpRequest request, RealEstateDbContext db, CancellationToken ct) =>
+        auth.MapGet("/me", (ClaimsPrincipal user) => Results.Ok(new
         {
-            var header = request.Headers.Authorization.ToString();
-            if (!header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
-                return Results.Unauthorized();
-
-            int id;
-            try
-            {
-                if (!int.TryParse(tokens.Unprotect(header[7..]), out id))
-                    return Results.Unauthorized();
-            }
-            catch (CryptographicException)
-            {
-                return Results.Unauthorized();
-            }
-
-            var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id, ct);
-            if (user is null)
-                return Results.Unauthorized();
-            return Results.Ok(Profile(user));
-        });
+            Id = int.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!),
+            FullName = user.Identity!.Name,
+            Email = user.FindFirstValue(ClaimTypes.Email),
+            Role = user.FindFirstValue(ClaimTypes.Role)
+        })).RequireAuthorization();
     }
 }

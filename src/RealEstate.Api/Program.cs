@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Api.Authorization;
 using RealEstate.Api.Endpoints;
 using RealEstate.Api.Persistence;
 
@@ -23,6 +24,7 @@ if (allowedOrigins is null || allowedOrigins.Length == 0)
 }
 
 builder.Services.AddOpenApi();
+builder.Services.AddRealEstateAuthorization(builder.Configuration);
 builder.Services.AddDbContext<RealEstateDbContext>(options =>
     options.UseSqlite(connectionString));
 builder.Services.AddCors(options =>
@@ -50,6 +52,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors(FrontendCorsPolicy);
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGet("/health", async (RealEstateDbContext dbContext, CancellationToken cancellationToken) =>
 {
@@ -73,6 +77,7 @@ app.MapGet("/health", async (RealEstateDbContext dbContext, CancellationToken ca
 
 app.MapPropertyEndpoints();
 app.MapAuthEndpoints();
+app.MapCancellationEndpoints();
 
 app.Run();
 

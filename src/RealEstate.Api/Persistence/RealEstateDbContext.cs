@@ -33,6 +33,8 @@ public class RealEstateDbContext : DbContext
         modelBuilder.Entity<Agent>(entity =>
         {
             entity.HasKey(a => a.Id);
+            entity.HasOne<User>().WithOne().HasForeignKey<Agent>(a => a.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
             entity.Property(a => a.FullName).IsRequired().HasMaxLength(120);
             entity.Property(a => a.Email).IsRequired().HasMaxLength(160);
             entity.Property(a => a.LicenseCode).IsRequired().HasMaxLength(40);
@@ -65,9 +67,13 @@ public class RealEstateDbContext : DbContext
         modelBuilder.Entity<ViewingAppointment>(entity =>
         {
             entity.HasKey(v => v.Id);
-            entity.Property(v => v.StartUtc).IsRequired();
+            entity.Property(v => v.StartUtc).IsRequired().IsConcurrencyToken();
+            entity.Property(v => v.AgentId).IsConcurrencyToken();
+            entity.Property(v => v.CustomerUserId).IsConcurrencyToken();
             entity.Property(v => v.EndUtc).IsRequired();
+            entity.Property(v => v.StatusBeforeLateCancel).HasConversion<string>();
             entity.Property(v => v.Status)
+                .IsConcurrencyToken()
                 .HasConversion<string>()
                 .IsRequired()
                 .HasMaxLength(30);

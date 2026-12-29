@@ -15,6 +15,24 @@ public static class DatabaseInitializer
 
         await dbContext.Database.EnsureCreatedAsync(cancellationToken);
 
+        // EnsureCreated does not upgrade existing Sprint 2 SQLite databases.
+        await using (var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken))
+        {
+            if (!await dbContext.Database.SqlQueryRaw<int>(
+                    "SELECT 1 AS Value FROM pragma_table_info('Agents') WHERE name = 'UserId'").AnyAsync(cancellationToken))
+            {
+                await dbContext.Database.ExecuteSqlRawAsync("""
+                    ALTER TABLE Agents ADD COLUMN UserId INTEGER REFERENCES Users(Id) ON DELETE RESTRICT;
+                    CREATE UNIQUE INDEX IX_Agents_UserId ON Agents(UserId);
+                    """, cancellationToken);
+            }
+            if (!await dbContext.Database.SqlQueryRaw<int>(
+                    "SELECT 1 AS Value FROM pragma_table_info('Viewings') WHERE name = 'StatusBeforeLateCancel'").AnyAsync(cancellationToken))
+                await dbContext.Database.ExecuteSqlRawAsync(
+                    "ALTER TABLE Viewings ADD COLUMN StatusBeforeLateCancel TEXT", cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        }
+
         var hasExistingData =
             await dbContext.Users.AnyAsync(cancellationToken) ||
             await dbContext.Agents.AnyAsync(cancellationToken) ||
@@ -58,6 +76,7 @@ public static class DatabaseInitializer
             new()
             {
                 FullName = "Alex Morgan (Synthetic)",
+                UserId = users[1].Id,
                 Email = "alex.morgan@example.test",
                 LicenseCode = "SYN-AG-1001",
                 IsActive = true,

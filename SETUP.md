@@ -7,7 +7,7 @@ This guide explains how to set up, run, test, reset, and roll back the `real-est
 - **Git** (2.x+)
 - **.NET 9.0 SDK** (`dotnet --version` should report `9.0.x`)
 - **Docker** and **Docker Compose** (v2+, required for containerized runs)
-- **curl** (for smoke testing `/health` and `/api/properties`)
+- **curl** (for smoke testing `/health` and `/api/listings`)
 
 ## 2. Configuration & Safe Logging
 
@@ -93,7 +93,7 @@ Expected HTTP `200 OK` JSON response:
 You can also confirm that synthetic seed data is available:
 
 ```bash
-curl -s http://localhost:8080/api/properties
+curl -s http://localhost:8080/api/listings
 ```
 
 ## 6. Synthetic Data Reset Procedure
@@ -178,3 +178,26 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every `push` and `pull_reque
   ```
 - **Prefer backward-compatible (additive) schema changes:** Adding nullable columns or new tables allows an older application release to continue reading existing tables safely if a rollback is needed.
 - **Handling breaking schema changes on rollback:** Because SQLite `EnsureCreated` does not downgrade an altered schema, rolling back past a breaking schema change requires restoring the pre-upgrade `.db` backup file (or resetting the volume with `docker compose down -v` in non-production/synthetic environments) before starting the older image.
+
+## SCRUM-19 access and cancellation
+
+Use the token from `POST /api/auth/login` as `Authorization: Bearer <token>`.
+Sessions expire after one hour or on API restart. Registration creates customers only.
+The synthetic accounts have placeholder hashes. For a real agent, an administrator
+must verify the account, grant the Agent role and link the correct Agents.UserId
+to Users.Id. Existing Sprint 2 databases gain nullable columns on startup.
+Existing assignments need explicit account links. Agent IDs and account IDs are independent.
+
+- Visitors can read available listings at `GET /api/listings` with city and maxPrice filters.
+- All operations under `/api/properties` require an Agent session.
+- The booking customer or assigned active agent can call `POST /api/appointments/{id}/cancel`.
+  At least two hours before the start this returns 200 and CANCELLED.
+  Inside two hours it returns 202 and PENDING_LATE_CANCEL. The slot stays reserved.
+  A missing reviewer, a started appointment or an invalid transition returns 409.
+- The assigned agent reads `GET /api/appointments/late-cancellations` and sends
+  `POST /api/appointments/late-cancellations/{id}/approve` or
+  `POST /api/appointments/late-cancellations/{id}/reject`. Approval cancels the
+  appointment. Rejection restores PENDING or CONFIRMED.
+
+Run `dotnet test RealEstate.sln --collect:"XPlat Code Coverage"` to exercise
+the workflow with isolated SQLite databases and test-only credentials.
