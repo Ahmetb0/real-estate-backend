@@ -13,6 +13,7 @@ Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin ha
 | Product Vision | [`PRODUCT_VISION.md`](PRODUCT_VISION.md) | Problem, hedef kullanici, deger onerisi ve basari olcutlerinin belirlenmesi | Hazir |
 | MVP Scope | [`MVP_SCOPE.md`](MVP_SCOPE.md) | Ilk surum kapsaminda olan ve olmayan ozelliklerin ayrilmasi | Hazir |
 | Software Requirements | [`REQUIREMENTS.md`](REQUIREMENTS.md) | `REQ-01`-`REQ-16` ve `NFR-01`-`NFR-08` gereksinimlerinin tanimlanmasi | Ekip onayina hazir |
+| Initial SRS | [`SRS.md`](SRS.md) | `SCRUM-5` stakeholder analizi, user/system requirements ve decision table | Ekip onayina hazir |
 | Product Backlog | [`PRODUCT_BACKLOG.md`](PRODUCT_BACKLOG.md) | User story, oncelik, tahmin ve kabul kriterlerinin tanimlanmasi | Hazir |
 | Team Roles | [`TEAM_ROLES.md`](TEAM_ROLES.md) | Rol, sorumluluk ve karar yetkilerinin aciklanmasi | Hazir |
 | Technology Decision | [`TECHNOLOGY_DECISION.md`](TECHNOLOGY_DECISION.md) | `.NET + React` karari ve FastAPI gecis kosullarinin kaydi | Hazir |
