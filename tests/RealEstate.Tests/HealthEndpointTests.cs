@@ -56,7 +56,7 @@ public sealed class HealthEndpointTests : IDisposable
     {
         using var client = _factory.CreateClient();
 
-        var response = await client.GetAsync("/api/properties");
+        var response = await client.GetAsync("/api/listings");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         var body = await response.Content.ReadAsStringAsync();
