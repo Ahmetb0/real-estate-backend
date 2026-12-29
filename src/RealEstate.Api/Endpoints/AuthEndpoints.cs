@@ -14,6 +14,11 @@ public static class AuthEndpoints
     public record Registration(string? FullName, string? Email, string? Password);
     public record Login(string? Email, string? Password);
 
+    private static object Profile(User user) =>
+        new { user.Id, user.FullName, user.Email, user.Role };
+
+    private static string? NormalizeEmail(string? email) => email?.Trim().ToLowerInvariant();
+
     public static void MapAuthEndpoints(this WebApplication app)
     {
         var tokens = new EphemeralDataProtectionProvider()
@@ -23,7 +28,7 @@ public static class AuthEndpoints
         auth.MapPost("/register", async (Registration input, RealEstateDbContext db, CancellationToken ct) =>
         {
             var name = input.FullName?.Trim();
-            var email = input.Email?.Trim().ToLowerInvariant();
+            var email = NormalizeEmail(input.Email);
             if (string.IsNullOrEmpty(name) || name.Length > 120 ||
                 string.IsNullOrEmpty(email) || email.Length > 160 ||
                 !MailAddress.TryCreate(email, out var address) || address.Address != email ||
@@ -42,12 +47,12 @@ public static class AuthEndpoints
                 return Results.Conflict();
             }
 
-            return Results.Json(new { user.Id, user.FullName, user.Email, user.Role }, statusCode: 201);
+            return Results.Json(Profile(user), statusCode: 201);
         });
 
         auth.MapPost("/login", async (Login input, RealEstateDbContext db, CancellationToken ct) =>
         {
-            var email = input.Email?.Trim().ToLowerInvariant();
+            var email = NormalizeEmail(input.Email);
             if (string.IsNullOrEmpty(email) || email.Length > 160 ||
                 string.IsNullOrEmpty(input.Password) || input.Password.Length > 256)
                 return Results.BadRequest();
@@ -58,7 +63,7 @@ public static class AuthEndpoints
 
             var expiresAtUtc = DateTimeOffset.UtcNow.AddHours(1);
             var token = tokens.Protect(user.Id.ToString(), expiresAtUtc);
-            return Results.Ok(new { token, expiresAtUtc, user = new { user.Id, user.FullName, user.Email, user.Role } });
+            return Results.Ok(new { token, expiresAtUtc, user = Profile(user) });
         });
 
         auth.MapGet("/me", async (HttpRequest request, RealEstateDbContext db, CancellationToken ct) =>
@@ -81,7 +86,7 @@ public static class AuthEndpoints
             var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id, ct);
             if (user is null)
                 return Results.Unauthorized();
-            return Results.Ok(new { user.Id, user.FullName, user.Email, user.Role });
+            return Results.Ok(Profile(user));
         });
     }
 }
