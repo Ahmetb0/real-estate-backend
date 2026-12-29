@@ -4,7 +4,8 @@
 | :--- | :--- |
 | Dokuman sahibi | 220316043 - Gamze Nur Asiltürk - Product Owner |
 | Tarih | 15.12.2026 |
-| Surum | 1.0 |
+| Son guncelleme | 30.12.2026 |
+| Surum | 1.1 |
 
 ## MVP Amaci
 
@@ -19,6 +20,7 @@ Kullanicinin hesap olusturabildigi, ilanlari goruntuleyip filtreleyebildigi, ken
 - Yetkili kullanicinin ilan eklemesi, duzenlemesi ve silmesi
 - Ilan fotograflarinin goruntulenmesi
 - Ilan goruntuleme randevusu talebi
+- Bekleyen talebin yalnizca randevuya atanmis emlak danismani tarafindan onaylanmasi veya reddedilmesi
 - Cakisan randevularin engellenmesi
 - Kullaniciya anlasilir basari ve hata mesajlari gosterilmesi
 - Mobil ve masaustu icin temel uyumlu arayuz

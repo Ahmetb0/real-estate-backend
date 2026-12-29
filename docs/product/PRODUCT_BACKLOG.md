@@ -3,7 +3,7 @@
 | Alan | Deger |
 | :--- | :--- |
 | Backlog sahibi | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Son guncelleme | 16.12.2026 |
+| Son guncelleme | 30.12.2026 |
 | Oncelik yontemi | Must / Should / Could |
 | Gereksinim kaynagi | [`REQUIREMENTS.md`](REQUIREMENTS.md) |
 
@@ -86,6 +86,9 @@ NFR-06 ve NFR-08 tum backlog maddeleri icin gecerlidir.
 - Ayni ilan icin cakisan aktif randevu kabul edilmez.
 - Bir randevunun bittigi anda baslayan yeni randevu cakismaz.
 - Basarili talebin durumu kullaniciya gosterilir.
+- Bekleyen talebin Onayla ve Reddet dugmelerini yalnizca o randevuya atanmis emlak danismani gorur.
+- API her iki islemde de emlak danismani rolunu ve randevuya atamayi dogrular. Ilan sahibi olmak tek basina yetki vermez.
+- Danisman atanmamissa kimse talebi onaylayamaz veya reddedemez. Yetkisiz islem talebin durumunu degistirmez.
 
 ### US-08 - Favoriler
 
