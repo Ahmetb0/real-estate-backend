@@ -72,6 +72,7 @@ app.MapGet("/health", async (RealEstateDbContext dbContext, CancellationToken ca
 .WithName("GetHealth");
 
 app.MapPropertyEndpoints();
+app.MapAuthEndpoints();
 
 app.Run();
 
