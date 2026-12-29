@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RealEstate.Api.Endpoints;
 using RealEstate.Api.Persistence;
 
 const string FrontendCorsPolicy = "FrontendCors";
@@ -70,30 +71,7 @@ app.MapGet("/health", async (RealEstateDbContext dbContext, CancellationToken ca
 })
 .WithName("GetHealth");
 
-app.MapGet("/api/properties", async (RealEstateDbContext dbContext, CancellationToken cancellationToken) =>
-{
-    var properties = await dbContext.Properties
-        .AsNoTracking()
-        .Include(p => p.Agent)
-        .OrderBy(p => p.Id)
-        .Select(p => new
-        {
-            p.Id,
-            p.Title,
-            p.City,
-            p.ListingType,
-            p.Price,
-            p.Currency,
-            p.Bedrooms,
-            p.AreaSqm,
-            p.IsAvailable,
-            AgentName = p.Agent != null ? p.Agent.FullName : string.Empty
-        })
-        .ToListAsync(cancellationToken);
-
-    return Results.Ok(properties);
-})
-.WithName("GetProperties");
+app.MapPropertyEndpoints();
 
 app.Run();
 

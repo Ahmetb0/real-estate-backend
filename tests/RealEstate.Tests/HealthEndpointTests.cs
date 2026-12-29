@@ -61,16 +61,17 @@ public sealed class HealthEndpointTests : IDisposable
 
         var body = await response.Content.ReadAsStringAsync();
         using var document = JsonDocument.Parse(body);
-        Assert.Equal(3, document.RootElement.GetArrayLength());
+        Assert.Equal(6, document.RootElement.GetArrayLength());
 
         using var scope = _factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<RealEstateDbContext>();
 
         await DatabaseInitializer.InitializeAsync(dbContext, NullLogger.Instance);
 
+        Assert.Equal(2, await dbContext.Users.CountAsync());
         Assert.Equal(2, await dbContext.Agents.CountAsync());
-        Assert.Equal(3, await dbContext.Properties.CountAsync());
-        Assert.Equal(2, await dbContext.Viewings.CountAsync());
+        Assert.Equal(6, await dbContext.Properties.CountAsync());
+        Assert.Equal(3, await dbContext.Viewings.CountAsync());
     }
 
     public void Dispose()

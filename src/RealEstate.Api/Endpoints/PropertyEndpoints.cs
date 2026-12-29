@@ -1,0 +1,294 @@
+using Microsoft.EntityFrameworkCore;
+using RealEstate.Api.Contracts;
+using RealEstate.Api.Persistence;
+using RealEstate.Api.Persistence.Entities;
+
+namespace RealEstate.Api.Endpoints;
+
+public static class PropertyEndpoints
+{
+    public static RouteGroupBuilder MapPropertyEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/properties")
+            .WithTags("Properties");
+
+        group.MapGet("/", GetPropertiesAsync)
+            .WithName("GetProperties");
+
+        group.MapGet("/{id:int}", GetPropertyByIdAsync)
+            .WithName("GetPropertyById");
+
+        group.MapPost("/", CreatePropertyAsync)
+            .WithName("CreateProperty");
+
+        group.MapPut("/{id:int}", UpdatePropertyAsync)
+            .WithName("UpdateProperty");
+
+        group.MapDelete("/{id:int}", DeletePropertyAsync)
+            .WithName("DeleteProperty");
+
+        return group;
+    }
+
+    private static async Task<IResult> GetPropertiesAsync(
+        string? city,
+        decimal? maxPrice,
+        RealEstateDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.Properties
+            .AsNoTracking()
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(city))
+        {
+            var normalizedCity = city.Trim().ToLowerInvariant();
+            query = query.Where(p => p.City.ToLower().Contains(normalizedCity));
+        }
+
+        if (maxPrice.HasValue)
+        {
+            query = query.Where(p => p.Price <= maxPrice.Value);
+        }
+
+        var properties = await query
+            .OrderBy(p => p.Id)
+            .Select(p => new PropertyResponse(
+                p.Id,
+                p.Title,
+                p.Description,
+                p.City,
+                p.Address,
+                p.ListingType,
+                p.Price,
+                p.Currency,
+                p.Bedrooms,
+                p.AreaSqm,
+                p.IsAvailable,
+                p.AgentId,
+                p.Agent != null ? p.Agent.FullName : string.Empty,
+                p.CreatedAtUtc))
+            .ToListAsync(cancellationToken);
+
+        return Results.Ok(properties);
+    }
+
+    private static async Task<IResult> GetPropertyByIdAsync(
+        int id,
+        RealEstateDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var property = await dbContext.Properties
+            .AsNoTracking()
+            .Where(p => p.Id == id)
+            .Select(p => new PropertyResponse(
+                p.Id,
+                p.Title,
+                p.Description,
+                p.City,
+                p.Address,
+                p.ListingType,
+                p.Price,
+                p.Currency,
+                p.Bedrooms,
+                p.AreaSqm,
+                p.IsAvailable,
+                p.AgentId,
+                p.Agent != null ? p.Agent.FullName : string.Empty,
+                p.CreatedAtUtc))
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return property is null ? Results.NotFound() : Results.Ok(property);
+    }
+
+    private static async Task<IResult> CreatePropertyAsync(
+        CreatePropertyRequest request,
+        RealEstateDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var (errors, agent) = await ValidatePropertyInputAsync(
+            request.Title,
+            request.City,
+            request.Price,
+            request.AgentId,
+            request.Bedrooms,
+            request.AreaSqm,
+            dbContext,
+            cancellationToken);
+
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        var property = new PropertyListing
+        {
+            Title = request.Title.Trim(),
+            Description = (request.Description ?? string.Empty).Trim(),
+            City = request.City.Trim(),
+            Address = (request.Address ?? string.Empty).Trim(),
+            ListingType = string.IsNullOrWhiteSpace(request.ListingType) ? "Sale" : request.ListingType.Trim(),
+            Price = request.Price,
+            Currency = string.IsNullOrWhiteSpace(request.Currency) ? "USD" : request.Currency.Trim().ToUpperInvariant(),
+            Bedrooms = request.Bedrooms,
+            AreaSqm = request.AreaSqm,
+            IsAvailable = request.IsAvailable,
+            AgentId = request.AgentId,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+
+        dbContext.Properties.Add(property);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        var response = ToResponse(property, agent!.FullName);
+        return Results.Created($"/api/properties/{property.Id}", response);
+    }
+
+    private static async Task<IResult> UpdatePropertyAsync(
+        int id,
+        UpdatePropertyRequest request,
+        RealEstateDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var property = await dbContext.Properties
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+        if (property is null)
+        {
+            return Results.NotFound();
+        }
+
+        var (errors, agent) = await ValidatePropertyInputAsync(
+            request.Title,
+            request.City,
+            request.Price,
+            request.AgentId,
+            request.Bedrooms,
+            request.AreaSqm,
+            dbContext,
+            cancellationToken);
+
+        if (errors.Count > 0)
+        {
+            return Results.ValidationProblem(errors);
+        }
+
+        property.Title = request.Title.Trim();
+        property.Description = (request.Description ?? string.Empty).Trim();
+        property.City = request.City.Trim();
+        property.Address = (request.Address ?? string.Empty).Trim();
+        property.ListingType = string.IsNullOrWhiteSpace(request.ListingType) ? property.ListingType : request.ListingType.Trim();
+        property.Price = request.Price;
+        property.Currency = string.IsNullOrWhiteSpace(request.Currency) ? property.Currency : request.Currency.Trim().ToUpperInvariant();
+        property.Bedrooms = request.Bedrooms;
+        property.AreaSqm = request.AreaSqm;
+        property.IsAvailable = request.IsAvailable;
+        property.AgentId = request.AgentId;
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        var response = ToResponse(property, agent!.FullName);
+        return Results.Ok(response);
+    }
+
+    private static async Task<IResult> DeletePropertyAsync(
+        int id,
+        RealEstateDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var property = await dbContext.Properties
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+        if (property is null)
+        {
+            return Results.NotFound();
+        }
+
+        dbContext.Properties.Remove(property);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return Results.NoContent();
+    }
+
+    private static async Task<(Dictionary<string, string[]> Errors, Agent? Agent)> ValidatePropertyInputAsync(
+        string? title,
+        string? city,
+        decimal price,
+        int agentId,
+        int bedrooms,
+        int areaSqm,
+        RealEstateDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        var errors = new Dictionary<string, string[]>();
+
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            errors["title"] = ["Title is required."];
+        }
+        else if (title.Trim().Length > 200)
+        {
+            errors["title"] = ["Title must not exceed 200 characters."];
+        }
+
+        if (string.IsNullOrWhiteSpace(city))
+        {
+            errors["city"] = ["City is required."];
+        }
+        else if (city.Trim().Length > 100)
+        {
+            errors["city"] = ["City must not exceed 100 characters."];
+        }
+
+        if (price <= 0)
+        {
+            errors["price"] = ["Price must be greater than zero."];
+        }
+
+        if (bedrooms < 0)
+        {
+            errors["bedrooms"] = ["Bedrooms cannot be negative."];
+        }
+
+        if (areaSqm < 0)
+        {
+            errors["areaSqm"] = ["AreaSqm cannot be negative."];
+        }
+
+        Agent? agent = null;
+        if (agentId <= 0)
+        {
+            errors["agentId"] = ["A valid AgentId is required."];
+        }
+        else
+        {
+            agent = await dbContext.Agents
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Id == agentId, cancellationToken);
+
+            if (agent is null)
+            {
+                errors["agentId"] = [$"Agent with ID {agentId} was not found."];
+            }
+        }
+
+        return (errors, agent);
+    }
+
+    private static PropertyResponse ToResponse(PropertyListing property, string agentName) =>
+        new(
+            property.Id,
+            property.Title,
+            property.Description,
+            property.City,
+            property.Address,
+            property.ListingType,
+            property.Price,
+            property.Currency,
+            property.Bedrooms,
+            property.AreaSqm,
+            property.IsAvailable,
+            property.AgentId,
+            agentName,
+            property.CreatedAtUtc);
+}

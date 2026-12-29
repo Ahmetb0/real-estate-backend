@@ -16,6 +16,7 @@ public static class DatabaseInitializer
         await dbContext.Database.EnsureCreatedAsync(cancellationToken);
 
         var hasExistingData =
+            await dbContext.Users.AnyAsync(cancellationToken) ||
             await dbContext.Agents.AnyAsync(cancellationToken) ||
             await dbContext.Properties.AnyAsync(cancellationToken) ||
             await dbContext.Viewings.AnyAsync(cancellationToken);
@@ -26,7 +27,32 @@ public static class DatabaseInitializer
             return;
         }
 
+        var seedTimestampUtc = new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc);
+
         // Synthetic, non-personal placeholder records for repeatable local and CI runs.
+        var users = new List<User>
+        {
+            new()
+            {
+                FullName = "Jordan Demo (Synthetic)",
+                Email = "jordan.customer@example.test",
+                PasswordHash = "SYNTHETIC_DEMO_HASH_CUSTOMER_01",
+                Role = "Customer",
+                CreatedAtUtc = seedTimestampUtc
+            },
+            new()
+            {
+                FullName = "Alex Morgan (Synthetic)",
+                Email = "alex.agent@example.test",
+                PasswordHash = "SYNTHETIC_DEMO_HASH_AGENT_01",
+                Role = "Agent",
+                CreatedAtUtc = seedTimestampUtc
+            }
+        };
+
+        dbContext.Users.AddRange(users);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
         var agents = new List<Agent>
         {
             new()
@@ -34,14 +60,16 @@ public static class DatabaseInitializer
                 FullName = "Alex Morgan (Synthetic)",
                 Email = "alex.morgan@example.test",
                 LicenseCode = "SYN-AG-1001",
-                IsActive = true
+                IsActive = true,
+                CreatedAtUtc = seedTimestampUtc
             },
             new()
             {
                 FullName = "Taylor Reed (Synthetic)",
                 Email = "taylor.reed@example.test",
                 LicenseCode = "SYN-AG-1002",
-                IsActive = true
+                IsActive = true,
+                CreatedAtUtc = seedTimestampUtc
             }
         };
 
@@ -52,38 +80,92 @@ public static class DatabaseInitializer
         {
             new()
             {
-                Title = "Sample Riverside 2BR Apartment",
-                City = "Sampletown",
+                Title = "Alsancak Seafront 2BR Apartment",
+                Description = "Bright two-bedroom apartment within walking distance of the waterfront promenade.",
+                City = "Izmir",
+                Address = "101 Sample Promenade Rd, Alsancak, Izmir",
                 ListingType = "Rent",
                 Price = 1850m,
                 Currency = "USD",
                 Bedrooms = 2,
-                AreaSqm = 92,
+                AreaSqm = 95,
                 IsAvailable = true,
+                CreatedAtUtc = seedTimestampUtc,
                 AgentId = agents[0].Id
             },
             new()
             {
-                Title = "Sample Oakview Family Townhouse",
-                City = "Demo City",
+                Title = "Karsiyaka Modern 3BR Residence",
+                Description = "Spacious corner residence with a wide balcony and underground parking.",
+                City = "Izmir",
+                Address = "245 Demo Coast Ave, Karsiyaka, Izmir",
                 ListingType = "Sale",
-                Price = 345000m,
+                Price = 240000m,
                 Currency = "USD",
                 Bedrooms = 3,
-                AreaSqm = 148,
+                AreaSqm = 135,
                 IsAvailable = true,
+                CreatedAtUtc = seedTimestampUtc.AddHours(1),
                 AgentId = agents[0].Id
             },
             new()
             {
-                Title = "Sample Central Studio Loft",
-                City = "Mockville",
+                Title = "Kadikoy Central Studio Loft",
+                Description = "Compact loft apartment close to transit hubs and neighborhood cafes.",
+                City = "Istanbul",
+                Address = "18 Synthetic Market St, Kadikoy, Istanbul",
                 ListingType = "Rent",
-                Price = 1250m,
+                Price = 1450m,
                 Currency = "USD",
                 Bedrooms = 1,
-                AreaSqm = 54,
+                AreaSqm = 58,
                 IsAvailable = true,
+                CreatedAtUtc = seedTimestampUtc.AddHours(2),
+                AgentId = agents[1].Id
+            },
+            new()
+            {
+                Title = "Besiktas Bosphorus View Penthouse",
+                Description = "Top-floor penthouse offering panoramic city and sea views.",
+                City = "Istanbul",
+                Address = "88 Mock Hill Blvd, Besiktas, Istanbul",
+                ListingType = "Sale",
+                Price = 520000m,
+                Currency = "USD",
+                Bedrooms = 4,
+                AreaSqm = 210,
+                IsAvailable = true,
+                CreatedAtUtc = seedTimestampUtc.AddHours(3),
+                AgentId = agents[1].Id
+            },
+            new()
+            {
+                Title = "Cankaya Garden Family Townhouse",
+                Description = "Quiet townhouse with a private courtyard and renovated kitchen.",
+                City = "Ankara",
+                Address = "42 Example Park Ln, Cankaya, Ankara",
+                ListingType = "Sale",
+                Price = 310000m,
+                Currency = "USD",
+                Bedrooms = 3,
+                AreaSqm = 160,
+                IsAvailable = true,
+                CreatedAtUtc = seedTimestampUtc.AddHours(4),
+                AgentId = agents[0].Id
+            },
+            new()
+            {
+                Title = "Oran Parkside 2BR Flat",
+                Description = "Contemporary flat overlooking green parklands with 24/7 site security.",
+                City = "Ankara",
+                Address = "73 Placeholder Forest Rd, Oran, Ankara",
+                ListingType = "Rent",
+                Price = 1200m,
+                Currency = "USD",
+                Bedrooms = 2,
+                AreaSqm = 88,
+                IsAvailable = true,
+                CreatedAtUtc = seedTimestampUtc.AddHours(5),
                 AgentId = agents[1].Id
             }
         };
@@ -97,19 +179,34 @@ public static class DatabaseInitializer
             {
                 PropertyListingId = properties[0].Id,
                 AgentId = agents[0].Id,
-                VisitorName = "Jordan Demo",
+                CustomerUserId = users[0].Id,
                 StartUtc = new DateTime(2026, 12, 28, 10, 0, 0, DateTimeKind.Utc),
                 EndUtc = new DateTime(2026, 12, 28, 11, 0, 0, DateTimeKind.Utc),
-                Status = "CONFIRMED"
+                Status = AppointmentStatus.Confirmed,
+                Notes = "Initial property walkthrough.",
+                CreatedAtUtc = seedTimestampUtc.AddDays(1)
             },
             new()
             {
                 PropertyListingId = properties[2].Id,
                 AgentId = agents[1].Id,
-                VisitorName = "Casey Sample",
+                CustomerUserId = users[0].Id,
                 StartUtc = new DateTime(2026, 12, 29, 14, 0, 0, DateTimeKind.Utc),
                 EndUtc = new DateTime(2026, 12, 29, 15, 0, 0, DateTimeKind.Utc),
-                Status = "CONFIRMED"
+                Status = AppointmentStatus.Pending,
+                Notes = "Customer requested natural lighting inspection.",
+                CreatedAtUtc = seedTimestampUtc.AddDays(2)
+            },
+            new()
+            {
+                PropertyListingId = properties[4].Id,
+                AgentId = agents[0].Id,
+                CustomerUserId = users[0].Id,
+                StartUtc = new DateTime(2026, 12, 30, 11, 0, 0, DateTimeKind.Utc),
+                EndUtc = new DateTime(2026, 12, 30, 12, 0, 0, DateTimeKind.Utc),
+                Status = AppointmentStatus.Completed,
+                Notes = "Follow-up viewing completed.",
+                CreatedAtUtc = seedTimestampUtc.AddDays(3)
             }
         };
 
@@ -117,7 +214,8 @@ public static class DatabaseInitializer
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation(
-            "Seeded synthetic database records: {AgentCount} agents, {PropertyCount} properties, {ViewingCount} viewings.",
+            "Seeded synthetic database records: {UserCount} users, {AgentCount} agents, {PropertyCount} properties, {ViewingCount} viewings.",
+            users.Count,
             agents.Count,
             properties.Count,
             viewings.Count);
