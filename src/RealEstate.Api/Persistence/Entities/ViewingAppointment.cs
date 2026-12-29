@@ -9,8 +9,12 @@ public class ViewingAppointment
     public int AgentId { get; set; }
     public Agent? Agent { get; set; }
 
-    public string VisitorName { get; set; } = string.Empty;
+    public int CustomerUserId { get; set; }
+    public User? CustomerUser { get; set; }
+
     public DateTime StartUtc { get; set; }
     public DateTime EndUtc { get; set; }
-    public string Status { get; set; } = "CONFIRMED";
+    public AppointmentStatus Status { get; set; } = AppointmentStatus.Pending;
+    public string? Notes { get; set; }
+    public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 }

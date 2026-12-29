@@ -10,6 +10,7 @@ public class RealEstateDbContext : DbContext
     {
     }
 
+    public DbSet<User> Users => Set<User>();
     public DbSet<Agent> Agents => Set<Agent>();
     public DbSet<PropertyListing> Properties => Set<PropertyListing>();
     public DbSet<ViewingAppointment> Viewings => Set<ViewingAppointment>();
@@ -18,12 +19,26 @@ public class RealEstateDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(u => u.Id);
+            entity.Property(u => u.FullName).IsRequired().HasMaxLength(120);
+            entity.Property(u => u.Email).IsRequired().HasMaxLength(160);
+            entity.Property(u => u.PasswordHash).IsRequired().HasMaxLength(256);
+            entity.Property(u => u.Role).IsRequired().HasMaxLength(30).HasDefaultValue("Customer");
+            entity.Property(u => u.CreatedAtUtc).IsRequired();
+            entity.HasIndex(u => u.Email).IsUnique();
+        });
+
         modelBuilder.Entity<Agent>(entity =>
         {
             entity.HasKey(a => a.Id);
             entity.Property(a => a.FullName).IsRequired().HasMaxLength(120);
             entity.Property(a => a.Email).IsRequired().HasMaxLength(160);
             entity.Property(a => a.LicenseCode).IsRequired().HasMaxLength(40);
+            entity.Property(a => a.IsActive).HasDefaultValue(true);
+            entity.Property(a => a.CreatedAtUtc).IsRequired();
+            entity.HasIndex(a => a.Email).IsUnique();
             entity.HasIndex(a => a.LicenseCode).IsUnique();
         });
 
@@ -31,10 +46,15 @@ public class RealEstateDbContext : DbContext
         {
             entity.HasKey(p => p.Id);
             entity.Property(p => p.Title).IsRequired().HasMaxLength(200);
+            entity.Property(p => p.Description).IsRequired().HasMaxLength(2000);
             entity.Property(p => p.City).IsRequired().HasMaxLength(100);
+            entity.Property(p => p.Address).IsRequired().HasMaxLength(300);
             entity.Property(p => p.ListingType).IsRequired().HasMaxLength(20);
             entity.Property(p => p.Currency).IsRequired().HasMaxLength(10);
             entity.Property(p => p.Price).HasPrecision(14, 2);
+            entity.Property(p => p.IsAvailable).HasDefaultValue(true);
+            entity.Property(p => p.CreatedAtUtc).IsRequired();
+            entity.HasIndex(p => p.City);
 
             entity.HasOne(p => p.Agent)
                 .WithMany(a => a.Properties)
@@ -45,8 +65,14 @@ public class RealEstateDbContext : DbContext
         modelBuilder.Entity<ViewingAppointment>(entity =>
         {
             entity.HasKey(v => v.Id);
-            entity.Property(v => v.VisitorName).IsRequired().HasMaxLength(120);
-            entity.Property(v => v.Status).IsRequired().HasMaxLength(20);
+            entity.Property(v => v.StartUtc).IsRequired();
+            entity.Property(v => v.EndUtc).IsRequired();
+            entity.Property(v => v.Status)
+                .HasConversion<string>()
+                .IsRequired()
+                .HasMaxLength(30);
+            entity.Property(v => v.Notes).HasMaxLength(500);
+            entity.Property(v => v.CreatedAtUtc).IsRequired();
 
             entity.HasOne(v => v.PropertyListing)
                 .WithMany(p => p.Viewings)
@@ -56,6 +82,11 @@ public class RealEstateDbContext : DbContext
             entity.HasOne(v => v.Agent)
                 .WithMany(a => a.Viewings)
                 .HasForeignKey(v => v.AgentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(v => v.CustomerUser)
+                .WithMany(u => u.Viewings)
+                .HasForeignKey(v => v.CustomerUserId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
