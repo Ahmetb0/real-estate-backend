@@ -1,0 +1,59 @@
+@startuml
+title PropView - Use Case Diagram (SCRUM-9)
+left to right direction
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam dpi 130
+skinparam nodesep 18
+skinparam ranksep 60
+
+actor "Visitor" as Visitor
+actor "Client\n(signed in)" as Client
+actor "Property Owner" as Owner
+actor "Real Estate Agent" as Agent
+actor "Administrator" as Admin
+
+Client --|> Visitor
+
+rectangle "PropView Real Estate System" {
+  usecase "Register\n(REQ-01)" as Register
+  usecase "Sign in / sign out\n(REQ-02)" as SignIn
+  usecase "Browse active listings\n(REQ-03)" as Browse
+  usecase "Filter listings\n(REQ-05)" as Filter
+  usecase "View property details\n(REQ-04)" as Details
+
+  usecase "Request viewing\nappointment (REQ-09)" as Book
+  usecase "Check for overlapping\nappointments (REQ-10)" as Overlap
+  usecase "View own appointments\n(REQ-11)" as MyAppointments
+  usecase "Cancel appointment\n(REQ-11)" as Cancel
+  usecase "Check cancellation\nauthority (REQ-14)" as Authority
+
+  usecase "Manage own listings\n(REQ-06, REQ-07, REQ-08)" as Manage
+  usecase "Approve or reject\nviewing request (REQ-12)" as Decide
+  usecase "Deactivate invalid listing\n(REQ-13)" as Deactivate
+}
+
+Visitor --> Register
+Visitor --> SignIn
+Visitor --> Browse
+Visitor --> Details
+Browse <.. Filter : <<extend>>
+
+Client --> Book
+Client --> MyAppointments
+Client --> Cancel
+Book ..> Overlap : <<include>>
+Cancel ..> Authority : <<include>>
+
+Owner --> Manage
+Agent --> Manage
+Agent --> Decide
+Agent --> Cancel
+Admin --> Deactivate
+
+note bottom of Admin
+  Property owners, agents and
+  administrators also sign in
+  (REQ-02) before these actions.
+end note
+@enduml

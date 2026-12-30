@@ -1,0 +1,49 @@
+@startuml
+title PropView - Sequence: Book a Viewing, Conflict Flow (SCRUM-9)
+skinparam shadowing false
+skinparam dpi 120
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Client" as Client
+participant "BookingForm\n(React)" as Form
+participant "bookingValidation\n(TypeScript)" as Validation
+participant "AppointmentEndpoints\n(.NET API)" as Api
+participant "BookingService" as Service
+participant "OverlapChecker" as Checker
+database "SQLite" as Db
+
+note over Client, Db
+Precondition: the client is signed in. The property already has a viewing at 10:00-11:00.
+end note
+
+Client -> Form : select property, 10:30-11:30, submit
+activate Form
+Form -> Validation : validateBookingForm(values)
+activate Validation
+Validation --> Form : no errors
+deactivate Validation
+
+Form -> Api : POST /api/appointments\n(times in UTC, ISO 8601)
+activate Api
+Api -> Service : create appointment
+activate Service
+Service -> Db : load active appointments\nof the property
+activate Db
+Db --> Service : 10:00-11:00
+deactivate Db
+Service -> Checker : HasOverlap(candidate, existingSlots)
+activate Checker
+Checker --> Service : true
+deactivate Checker
+note right of Checker
+10:00 < 11:30 and
+10:30 < 11:00
+end note
+Service --> Api : slot conflict, nothing is saved
+deactivate Service
+Api --> Form : 409 Conflict
+deactivate Api
+Form --> Client : show "time slot is not available"\nand keep the form open
+deactivate Form
+@enduml

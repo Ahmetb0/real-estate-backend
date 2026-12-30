@@ -1,0 +1,53 @@
+@startuml
+title PropView - Sequence: Book a Viewing, Normal Flow (SCRUM-9)
+skinparam shadowing false
+skinparam dpi 120
+skinparam sequenceMessageAlign center
+autonumber
+
+actor "Client" as Client
+participant "BookingForm\n(React)" as Form
+participant "bookingValidation\n(TypeScript)" as Validation
+participant "AppointmentEndpoints\n(.NET API)" as Api
+participant "BookingService" as Service
+participant "OverlapChecker" as Checker
+database "SQLite" as Db
+
+note over Client, Db
+Precondition: the client is signed in. The property already has a viewing at 10:00-11:00.
+end note
+
+Client -> Form : select property, 11:00-12:00, submit
+activate Form
+Form -> Validation : validateBookingForm(values)
+activate Validation
+Validation --> Form : no errors
+deactivate Validation
+
+Form -> Api : POST /api/appointments\n(times in UTC, ISO 8601)
+activate Api
+Api -> Service : create appointment
+activate Service
+Service -> Db : load active appointments\nof the property
+activate Db
+Db --> Service : 10:00-11:00
+deactivate Db
+Service -> Checker : HasOverlap(candidate, existingSlots)
+activate Checker
+Checker --> Service : false
+deactivate Checker
+note right of Checker
+Back-to-back slots
+do not overlap.
+end note
+Service -> Db : save appointment (Status = Pending)
+activate Db
+Db --> Service : saved
+deactivate Db
+Service --> Api : created appointment
+deactivate Service
+Api --> Form : 201 Created
+deactivate Api
+Form --> Client : show success message\nand status "Pending"
+deactivate Form
+@enduml
