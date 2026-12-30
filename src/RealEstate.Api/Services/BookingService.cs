@@ -1,0 +1,154 @@
+﻿using Microsoft.EntityFrameworkCore;
+using RealEstate.Api.Persistence;
+using RealEstate.Api.Persistence.Entities;
+using RealEstate.Core.Scheduling;
+
+namespace RealEstate.Api.Services;
+
+public sealed record CreateAppointmentRequest(
+    int PropertyListingId,
+    DateTime StartUtc,
+    DateTime EndUtc,
+    string? Notes = null);
+
+public sealed record AppointmentResponse(
+    int Id,
+    int PropertyListingId,
+    int AgentId,
+    int CustomerUserId,
+    string StartUtc,
+    string EndUtc,
+    string Status,
+    string? Notes,
+    string CreatedAtUtc);
+
+public sealed record BookingResult(
+    bool IsSuccess,
+    int StatusCode,
+    string? Error = null,
+    AppointmentResponse? Appointment = null);
+
+public sealed class BookingService
+{
+    private static readonly SemaphoreSlim BookingLock = new(1, 1);
+    private readonly RealEstateDbContext _dbContext;
+    private readonly IOverlapChecker _overlapChecker;
+
+    public BookingService(RealEstateDbContext dbContext, IOverlapChecker? overlapChecker = null)
+    {
+        _dbContext = dbContext;
+        _overlapChecker = overlapChecker ?? new OverlapChecker();
+    }
+
+    public async Task<IReadOnlyList<AppointmentResponse>> GetAppointmentsAsync(
+        int? propertyListingId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _dbContext.Viewings.AsNoTracking().AsQueryable();
+
+        if (propertyListingId.HasValue)
+        {
+            query = query.Where(v => v.PropertyListingId == propertyListingId.Value);
+        }
+
+        var items = await query
+            .OrderBy(v => v.StartUtc)
+            .ToListAsync(cancellationToken);
+
+        return items.Select(ToResponse).ToList();
+    }
+
+    public async Task<BookingResult> CreateAppointmentAsync(
+        CreateAppointmentRequest request,
+        int customerUserId,
+        CancellationToken cancellationToken = default)
+    {
+        var startUtc = NormalizeToUtc(request.StartUtc);
+        var endUtc = NormalizeToUtc(request.EndUtc);
+
+        if (endUtc <= startUtc)
+        {
+            return new BookingResult(false, StatusCodes.Status400BadRequest, "EndUtc must be strictly after StartUtc.");
+        }
+
+        var property = await _dbContext.Properties
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == request.PropertyListingId, cancellationToken);
+
+        if (property is null)
+        {
+            return new BookingResult(false, StatusCodes.Status404NotFound, "Property listing not found.");
+        }
+
+        await BookingLock.WaitAsync(cancellationToken);
+        try
+        {
+            var existingViewings = await _dbContext.Viewings
+                .AsNoTracking()
+                .Where(v => v.PropertyListingId == property.Id)
+                .ToListAsync(cancellationToken);
+
+            // Furkan'ın SlotReleasePolicy kuralı: iptal edilen randevular slotu boşa çıkarır
+            var activeSlots = existingViewings
+                .Where(v => !SlotReleasePolicy.IsReleased(v.Status.ToString()))
+                .Select(v => new ViewingSlot(
+                    NormalizeToUtc(v.StartUtc),
+                    NormalizeToUtc(v.EndUtc),
+                    v.PropertyListingId))
+                .ToList();
+
+            var candidateSlot = new ViewingSlot(startUtc, endUtc, property.Id);
+
+            // Batu'nun OverlapChecker kuralı: çakışan aralıkları reddet, bitişik olanlara izin ver
+            if (_overlapChecker.HasOverlap(candidateSlot, activeSlots))
+            {
+                return new BookingResult(
+                    false,
+                    StatusCodes.Status409Conflict,
+                    "The requested time slot overlaps with an existing appointment.");
+            }
+
+            var appointment = new ViewingAppointment
+            {
+                PropertyListingId = property.Id,
+                AgentId = property.AgentId,
+                CustomerUserId = customerUserId,
+                StartUtc = startUtc,
+                EndUtc = endUtc,
+                Status = AppointmentStatus.Pending,
+                Notes = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim(),
+                CreatedAtUtc = DateTime.UtcNow
+            };
+
+            _dbContext.Viewings.Add(appointment);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            return new BookingResult(true, StatusCodes.Status201Created, Appointment: ToResponse(appointment));
+        }
+        finally
+        {
+            BookingLock.Release();
+        }
+    }
+
+    // DEF-02 koruması: tüm tarihleri UTC ISO-8601 formatına normalize eder
+    public static DateTime NormalizeToUtc(DateTime value) =>
+        value.Kind switch
+        {
+            DateTimeKind.Utc => value,
+            DateTimeKind.Local => value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+        };
+
+    private static AppointmentResponse ToResponse(ViewingAppointment v) =>
+        new(
+            v.Id,
+            v.PropertyListingId,
+            v.AgentId,
+            v.CustomerUserId,
+            NormalizeToUtc(v.StartUtc).ToString("O"),
+            NormalizeToUtc(v.EndUtc).ToString("O"),
+            v.Status.ToString(),
+            v.Notes,
+            NormalizeToUtc(v.CreatedAtUtc).ToString("O"));
+}
