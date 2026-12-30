@@ -3,11 +3,15 @@
 | Alan | Deger |
 | :--- | :--- |
 | Dokuman sahibi | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Son guncelleme | 16.12.2026 |
-| Surum | 1.0 |
+| Son guncelleme | 30.12.2026 |
+| Surum | 1.1 |
 | Durum | Ekip onayina hazir |
 
 Bu dokuman MVP icin sistemin yerine getirmesi gereken fonksiyonel ve fonksiyonel olmayan gereksinimleri tanimlar. Kapsam degisiklikleri Product Backlog'a eklenmeden gelistirmeye alinmaz.
+
+## Gereksinim Degisiklikleri
+
+**30.12.2026 - REQ-12 (US-07).** Ayni talep icin celisen kararlarin onune gecmek amaciyla ilk onay ve ret yetkisi randevuya atanmis emlak danismaniyla sinirlandirildi. US-07 kabul kriterleri API yetki kontrolunu ve arayuzdeki islem dugmelerini kapsayacak sekilde guncellendi. SCRUM-19 kapsamindaki gec iptal kurallari degismedi.
 
 ## Fonksiyonel Gereksinimler
 
@@ -24,7 +28,7 @@ Bu dokuman MVP icin sistemin yerine getirmesi gereken fonksiyonel ve fonksiyonel
 | REQ-09 | Giris yapan kullanici bir ilani goruntulemek icin gelecek tarih ve saat secerek randevu talep edebilmelidir. | Must |
 | REQ-10 | Sistem ayni ilan icin cakisan aktif randevularin olusturulmasini engellemelidir. | Must |
 | REQ-11 | Kullanici kendi randevularini gorebilmeli ve izin verilen kosullarda iptal edebilmelidir. | Must |
-| REQ-12 | Ilan sahibi gelen randevu talebini onaylayabilmeli veya reddedebilmelidir. | Must |
+| REQ-12 | Bekleyen bir randevu talebini yalnizca o randevuya atanmis emlak danismani onaylayabilmeli veya reddedebilmelidir. | Must |
 | REQ-13 | Yonetici uygunsuz veya gecersiz ilanlari pasif hale getirebilmelidir. | Should |
 | REQ-14 | Kullanici yalnizca rolunun ve sahipliginin izin verdigi islemleri yapabilmelidir. | Must |
 | REQ-15 | Basarili ve hatali islemlerde kullaniciya anlasilir sonuc mesaji gosterilmelidir. | Must |

@@ -4,12 +4,12 @@
 | :--- | :--- |
 | Jira issue | SCRUM-5 |
 | Owner | Gamze Nur Asilturk - Product Owner |
-| Version | 1.0 |
+| Version | 1.1 |
 | Status | Ready for team review |
 
 ## Purpose and Scope
 
-Real Estate Site is a web application where clients can discover property listings and request viewing appointments. Property owners and real estate agents manage listings and appointment requests, while administrators moderate invalid content. The MVP covers registration, authentication, property management, filtering, viewing appointments, and role-based authorization.
+Real Estate Site is a web application where clients can discover property listings and request viewing appointments. Property owners and real estate agents manage listings. Only the agent assigned to a viewing appointment can approve or reject the request. Administrators moderate invalid content. The MVP covers registration, authentication, property management, filtering, viewing appointments, and role-based authorization.
 
 Favorites, maps, live messaging, online payments, AI pricing, advanced reporting, and native mobile applications are outside the MVP scope.
 
@@ -23,7 +23,7 @@ Favorites, maps, live messaging, online payments, AI pricing, advanced reporting
 | :--- | :--- | :--- |
 | Client | Find suitable listings and request a viewing | Faster property discovery and reliable booking |
 | Real Estate Agent | Manage assigned listings and viewing requests | One source for listings and appointments |
-| Property Owner | Control owned listings and appointment decisions | Ownership-based control and visibility |
+| Property Owner | Manage owned listings | Control over listing information |
 | Administrator | Moderate invalid listings and system access | Safer and more accurate content |
 
 ## User Requirements
@@ -36,7 +36,7 @@ Favorites, maps, live messaging, online payments, AI pricing, advanced reporting
 | UR-04 | An authorized owner or agent can create and manage a property listing. |
 | UR-05 | A signed-in client can request a future viewing appointment. |
 | UR-06 | A client can view and cancel their own appointment when policy permits. |
-| UR-07 | The assigned agent can manage appointment decisions for their listings. |
+| UR-07 | Only the agent assigned to a pending viewing appointment can approve or reject it. |
 | UR-08 | An administrator can deactivate invalid or inappropriate listings. |
 
 ## System Requirements
@@ -48,7 +48,7 @@ The authoritative functional requirement identifiers and priorities are maintain
 3. Restrict listing creation and modification by role and ownership (`REQ-06` - `REQ-08`, `REQ-14`).
 4. Accept future viewing requests and reject overlapping active appointments for the same property (`REQ-09`, `REQ-10`).
 5. Restrict cancellation to the booking client or assigned real estate agent (`REQ-11`, `REQ-14`).
-6. Allow the listing owner to approve or reject viewing requests (`REQ-12`).
+6. Allow only the authenticated agent assigned to the pending appointment to approve or reject the viewing request (`REQ-12`, `REQ-14`).
 7. Provide understandable success, validation, authorization, and empty-state responses (`REQ-15`, `REQ-16`).
 
 ## Non-Functional Requirements
@@ -63,6 +63,20 @@ The authoritative functional requirement identifiers and priorities are maintain
 | NFR-06 | Changes must be developed on feature branches and reviewed through Pull Requests. |
 | NFR-07 | Core business rules must be covered by automated tests and pass CI. |
 | NFR-08 | The backend must use .NET Web API and the frontend must use React. |
+
+## Viewing Request Decisions
+
+The API must check the caller's agent role and assignment to the specific appointment for both actions. The interface must show approval and rejection controls only to that agent while the request is pending.
+
+| Caller for a pending request | Approve or reject |
+| :--- | :--- |
+| Authenticated agent assigned to this appointment | Allow |
+| Another agent, the client, the property owner or an administrator without that assignment | Deny with 403 Forbidden |
+| Unauthenticated caller | Deny with 401 Unauthorized |
+
+If no agent is assigned, nobody can decide the request. A denied attempt must leave the appointment unchanged. Property ownership alone grants no decision rights.
+
+These rules cover the initial viewing request. Cancellation and the Sprint 2 late-cancellation review follow separate rules.
 
 ## Cancellation Authorization Decision Table
 
