@@ -287,6 +287,194 @@ public sealed class PropertyApiTests : IDisposable
         await Assert.ThrowsAsync<DbUpdateException>(() => dbContext.SaveChangesAsync());
     }
 
+    [Fact]
+    public async Task GetProperties_SeededProperties_ReturnNonEmptyListingTypeAndImageUrl()
+    {
+        using var client = await TestSession.Login(_factory, "Agent");
+
+        var response = await client.GetAsync("/api/properties");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var properties = await response.Content.ReadFromJsonAsync<List<PropertyResponse>>();
+        Assert.NotNull(properties);
+        Assert.Equal(6, properties.Count);
+        Assert.All(properties, p =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(p.ListingType));
+            Assert.True(p.ListingType is "Sale" or "Rent");
+            Assert.False(string.IsNullOrWhiteSpace(p.ImageUrl));
+            Assert.True(Uri.TryCreate(p.ImageUrl, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps);
+        });
+    }
+
+    [Fact]
+    public async Task GetProperties_FilterByMinPrice_AndPriceRange_ReturnsMatchingProperties()
+    {
+        using var client = await TestSession.Login(_factory, "Agent");
+
+        var minPriceResponse = await client.GetAsync("/api/properties?minPrice=200000");
+        Assert.Equal(HttpStatusCode.OK, minPriceResponse.StatusCode);
+
+        var highEndItems = await minPriceResponse.Content.ReadFromJsonAsync<List<PropertyResponse>>();
+        Assert.NotNull(highEndItems);
+        Assert.Equal(3, highEndItems.Count);
+        Assert.All(highEndItems, p => Assert.True(p.Price >= 200000m));
+
+        var rangeResponse = await client.GetAsync("/api/properties?minPrice=1400&maxPrice=2000");
+        Assert.Equal(HttpStatusCode.OK, rangeResponse.StatusCode);
+
+        var rangeItems = await rangeResponse.Content.ReadFromJsonAsync<List<PropertyResponse>>();
+        Assert.NotNull(rangeItems);
+        Assert.Equal(2, rangeItems.Count);
+        Assert.All(rangeItems, p => Assert.InRange(p.Price, 1400m, 2000m));
+    }
+
+    [Fact]
+    public async Task GetProperties_FilterByListingType_IsCaseInsensitive()
+    {
+        using var client = await TestSession.Login(_factory, "Agent");
+
+        var rentResponse = await client.GetAsync("/api/properties?listingType=Rent");
+        var rentLowerResponse = await client.GetAsync("/api/properties?listingType=rent");
+        var saleResponse = await client.GetAsync("/api/properties?listingType=SALE");
+
+        Assert.Equal(HttpStatusCode.OK, rentResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, rentLowerResponse.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, saleResponse.StatusCode);
+
+        var rentItems = await rentResponse.Content.ReadFromJsonAsync<List<PropertyResponse>>();
+        var rentLowerItems = await rentLowerResponse.Content.ReadFromJsonAsync<List<PropertyResponse>>();
+        var saleItems = await saleResponse.Content.ReadFromJsonAsync<List<PropertyResponse>>();
+
+        Assert.NotNull(rentItems);
+        Assert.NotNull(rentLowerItems);
+        Assert.NotNull(saleItems);
+
+        Assert.Equal(3, rentItems.Count);
+        Assert.Equal(3, rentLowerItems.Count);
+        Assert.Equal(3, saleItems.Count);
+        Assert.All(rentLowerItems, p => Assert.Equal("Rent", p.ListingType));
+        Assert.All(saleItems, p => Assert.Equal("Sale", p.ListingType));
+    }
+
+    [Fact]
+    public async Task GetProperties_CombinedFilters_CityMinPriceMaxPriceAndListingType_ReturnsMatchingProperties()
+    {
+        using var agentClient = await TestSession.Login(_factory, "Agent");
+
+        var response = await agentClient.GetAsync("/api/properties?city=izmir&minPrice=1000&maxPrice=2000&listingType=rent");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+
+        var items = await response.Content.ReadFromJsonAsync<List<PropertyResponse>>();
+        Assert.NotNull(items);
+        Assert.Single(items);
+        Assert.Equal("Izmir", items[0].City);
+        Assert.Equal("Rent", items[0].ListingType);
+        Assert.InRange(items[0].Price, 1000m, 2000m);
+
+        using var publicClient = _factory.CreateClient();
+        var publicResponse = await publicClient.GetAsync("/api/listings?city=istanbul&minPrice=400000&maxPrice=600000&listingType=sale");
+        Assert.Equal(HttpStatusCode.OK, publicResponse.StatusCode);
+
+        var publicItems = await publicResponse.Content.ReadFromJsonAsync<List<PropertyResponse>>();
+        Assert.NotNull(publicItems);
+        Assert.Single(publicItems);
+        Assert.Equal("Istanbul", publicItems[0].City);
+        Assert.Equal("Sale", publicItems[0].ListingType);
+        Assert.InRange(publicItems[0].Price, 400000m, 600000m);
+    }
+
+    [Fact]
+    public async Task CreateProperty_PersistsCustomListingTypeAndImageUrl_AndDefaultsOmittedListingTypeToSale()
+    {
+        using var client = await TestSession.Login(_factory, "Agent");
+
+        var rentRequest = new CreatePropertyRequest
+        {
+            Title = "Bornova Campus 1BR Flat",
+            Description = "Furnished rental flat close to metro line.",
+            City = "Izmir",
+            Address = "14 Demo University Ave, Bornova, Izmir",
+            Price = 1350m,
+            AgentId = 1,
+            ListingType = "rent",
+            ImageUrl = "https://picsum.photos/seed/prop-custom-1/800/500"
+        };
+
+        var createRentResponse = await client.PostAsJsonAsync("/api/properties", rentRequest);
+        Assert.Equal(HttpStatusCode.Created, createRentResponse.StatusCode);
+
+        var createdRent = await createRentResponse.Content.ReadFromJsonAsync<PropertyResponse>();
+        Assert.NotNull(createdRent);
+        Assert.Equal("Rent", createdRent.ListingType);
+        Assert.Equal(rentRequest.ImageUrl, createdRent.ImageUrl);
+
+        var fetchedRent = await client.GetFromJsonAsync<PropertyResponse>($"/api/properties/{createdRent.Id}");
+        Assert.NotNull(fetchedRent);
+        Assert.Equal("Rent", fetchedRent.ListingType);
+        Assert.Equal(rentRequest.ImageUrl, fetchedRent.ImageUrl);
+
+        var defaultListingRequest = new
+        {
+            title = "Guzelbahce Detached Villa",
+            city = "Izmir",
+            price = 480000m,
+            agentId = 1
+        };
+
+        var createDefaultResponse = await client.PostAsJsonAsync("/api/properties", defaultListingRequest);
+        Assert.Equal(HttpStatusCode.Created, createDefaultResponse.StatusCode);
+
+        var createdDefault = await createDefaultResponse.Content.ReadFromJsonAsync<PropertyResponse>();
+        Assert.NotNull(createdDefault);
+        Assert.Equal("Sale", createdDefault.ListingType);
+        Assert.Null(createdDefault.ImageUrl);
+    }
+
+    [Fact]
+    public async Task CreateAndUpdateProperty_WithInvalidListingTypeOrMalformedImageUrl_ReturnsBadRequest()
+    {
+        using var client = await TestSession.Login(_factory, "Agent");
+
+        var invalidCreate = new CreatePropertyRequest
+        {
+            Title = "Invalid Listing Sample",
+            City = "Izmir",
+            Price = 150000m,
+            AgentId = 1,
+            ListingType = "Invalid",
+            ImageUrl = "not-a-valid-url"
+        };
+
+        var createResponse = await client.PostAsJsonAsync("/api/properties", invalidCreate);
+        Assert.Equal(HttpStatusCode.BadRequest, createResponse.StatusCode);
+
+        var createBody = await createResponse.Content.ReadAsStringAsync();
+        using var createDoc = JsonDocument.Parse(createBody);
+        var createErrors = createDoc.RootElement.GetProperty("errors");
+        Assert.True(createErrors.TryGetProperty("listingType", out _));
+        Assert.True(createErrors.TryGetProperty("imageUrl", out _));
+
+        var invalidUpdate = new UpdatePropertyRequest
+        {
+            Title = "Updated Listing Sample",
+            City = "Izmir",
+            Price = 2000m,
+            AgentId = 1,
+            ListingType = "Lease",
+            ImageUrl = "ftp://example.test/photo.jpg"
+        };
+
+        var updateResponse = await client.PutAsJsonAsync("/api/properties/1", invalidUpdate);
+        Assert.Equal(HttpStatusCode.BadRequest, updateResponse.StatusCode);
+
+        var updateBody = await updateResponse.Content.ReadAsStringAsync();
+        using var updateDoc = JsonDocument.Parse(updateBody);
+        var updateErrors = updateDoc.RootElement.GetProperty("errors");
+        Assert.True(updateErrors.TryGetProperty("listingType", out _));
+        Assert.True(updateErrors.TryGetProperty("imageUrl", out _));
+    }
+
     public void Dispose()
     {
         _factory.Dispose();

@@ -8,6 +8,7 @@ public class PropertyListing
     public string City { get; set; } = string.Empty;
     public string Address { get; set; } = string.Empty;
     public string ListingType { get; set; } = "Sale";
+    public string? ImageUrl { get; set; }
     public decimal Price { get; set; }
     public string Currency { get; set; } = "USD";
     public int Bedrooms { get; set; }

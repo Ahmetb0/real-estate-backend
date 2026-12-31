@@ -51,12 +51,14 @@ public class RealEstateDbContext : DbContext
             entity.Property(p => p.Description).IsRequired().HasMaxLength(2000);
             entity.Property(p => p.City).IsRequired().HasMaxLength(100);
             entity.Property(p => p.Address).IsRequired().HasMaxLength(300);
-            entity.Property(p => p.ListingType).IsRequired().HasMaxLength(20);
+            entity.Property(p => p.ListingType).IsRequired().HasMaxLength(20).HasDefaultValue("Sale");
+            entity.Property(p => p.ImageUrl).HasMaxLength(500);
             entity.Property(p => p.Currency).IsRequired().HasMaxLength(10);
             entity.Property(p => p.Price).HasPrecision(14, 2);
             entity.Property(p => p.IsAvailable).HasDefaultValue(true);
             entity.Property(p => p.CreatedAtUtc).IsRequired();
             entity.HasIndex(p => p.City);
+            entity.HasIndex(p => p.ListingType);
 
             entity.HasOne(p => p.Agent)
                 .WithMany(a => a.Properties)
