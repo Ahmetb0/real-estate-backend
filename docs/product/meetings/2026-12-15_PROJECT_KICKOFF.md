@@ -24,7 +24,7 @@
 - Product Backlog oncelikleri
 - Ekip rolleri ve sorumluluklari
 - `.NET + React` teknoloji tercihi
-- FastAPI alternatifinin ogretim elemani onayina bagli olmasi
+- Alternatif bir backend çatısına geçiş için öğretim elemanı onayı gerekliliği
 - Ilk sprint hedefleri ve gorev takip yontemi
 
 ## Kaydedilen Kararlar
@@ -32,7 +32,7 @@
 1. Urun, satilik ve kiralik emlak ilanlarini listeleyen bir web uygulamasi olacaktir.
 2. Ilk teslimde kayit/giris, ilan listeleme, ilan detayi, filtreleme, ilan yonetimi ve randevu talebi onceliklidir.
 3. Ana teknoloji `.NET + React` olarak kabul edilmistir.
-4. FastAPI'ye gecis, ogretim elemani onayi ve ekip etki analizi olmadan yapilmayacaktir.
+4. Ekip, öğretim elemanının onayı ve etki analizi olmadan alternatif bir backend çatısına geçmeyecektir.
 5. Product Backlog ve kabul kriterleri Gamze Nur Asiltürk tarafindan yonetilecektir.
 6. Scrum etkinlikleri ve engel takibi Elif Yalvaç tarafindan koordine edilecektir.
 7. Gorevler issue kimligi ile Jira veya GitHub Projects uzerinde takip edilecektir.
