@@ -1,6 +1,6 @@
 TDD Cycle Evidence — Cancellation Deadline Boundary
 
-Work Item / Requirement ID: SCRUM-XX
+Work Item / Requirement ID: SCRUM-11 / REQ-11 (24-Hour Cancellation Deadline TDD Exercise; historical branch/commits used placeholder `SCRUM-XX`)
 
 Contributor: Ahmet Bozkurt
 

@@ -4,7 +4,7 @@
 | :--- | :--- |
 | Product Owner | 220316043 - Gamze Nur Asiltürk |
 | Proje | Real Estate Site |
-| Son guncelleme | 16.12.2026 |
+| Son guncelleme | 01.01.2027 |
 
 Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin hazirlanmistir.
 
@@ -17,8 +17,8 @@ Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin ha
 | Product Backlog | [`PRODUCT_BACKLOG.md`](PRODUCT_BACKLOG.md) | User story, oncelik, tahmin ve kabul kriterlerinin tanimlanmasi | Hazir |
 | Team Roles | [`TEAM_ROLES.md`](TEAM_ROLES.md) | Rol, sorumluluk ve karar yetkilerinin aciklanmasi | Hazir |
 | Technology Decision | [`TECHNOLOGY_DECISION.md`](TECHNOLOGY_DECISION.md) | `.NET 9 + React` kararı ve teknoloji değişikliği koşulları | Hazir |
-| Kickoff Record | [`meetings/2026-12-15_PROJECT_KICKOFF.md`](meetings/2026-12-15_PROJECT_KICKOFF.md) | Sunulan kapsam, kararlar ve ilk aksiyonlar | Katilimci onayi bekliyor |
-| Product Acceptance Log | [`PRODUCT_ACCEPTANCE_LOG.md`](PRODUCT_ACCEPTANCE_LOG.md) | Sprintlerde verilen Product Owner kabul kararlarinin izlenmesi | Kullanima hazir |
+| Kickoff Record | [`meetings/2026-12-15_PROJECT_KICKOFF.md`](meetings/2026-12-15_PROJECT_KICKOFF.md) | Sunulan kapsam, kararlar ve ilk aksiyonlar | Onaylandi (01.01.2027) |
+| Product Acceptance Log | [`PRODUCT_ACCEPTANCE_LOG.md`](PRODUCT_ACCEPTANCE_LOG.md) | Sprintlerde verilen Product Owner kabul kararlarinin izlenmesi | Tamamlandi (Kosullu Kabul) |
 | Sprint Review Template | [`SPRINT_REVIEW_TEMPLATE.md`](SPRINT_REVIEW_TEMPLATE.md) | Demo ve kabul kriteri kontrolunun standartlastirilmasi | Kullanima hazir |
 | Definition of Done | [`../DEFINITION_OF_DONE.md`](../DEFINITION_OF_DONE.md) | Bir isin tamamlanmis sayilmasi icin kalite kosullari | Mevcut |
 | Sprint Planning | [`../scrum/SPRINT_1_PLANNING.md`](../scrum/SPRINT_1_PLANNING.md) | Sprint hedefi, gorevler ve Gamze Nur Asiltürk'e atanan isler | Mevcut |
@@ -41,9 +41,9 @@ Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin ha
 - [x] Backlog onceliklendirildi ve kabul kriterleri yazildi.
 - [x] Roller ve karar yetkileri belirlendi.
 - [x] Teknoloji karari ve alternatif gecis kosullari kaydedildi.
-- [ ] Kickoff katilim ve onay alanlari ekip tarafindan doldurulmali.
-- [ ] Backlog maddeleri Jira veya GitHub issue olarak acilip baglantilari eklenmeli.
-- [ ] Her Sprint Review sonrasinda kabul kararlari kaydedilmeli.
+- [x] Kickoff katilim ve onay alanlari ekip tarafindan dolduruldu (01.01.2027).
+- [x] Backlog maddeleri Jira issue olarak acildi (`SCRUM-5`–`SCRUM-35`) ve `docs/Jira.csv` / ekran goruntuleriyle belgelendi.
+- [x] Sprint kabul kararlari `PRODUCT_ACCEPTANCE_LOG.md` dosyasina kaydedildi.
 
 ## Dogruluk Notu
 

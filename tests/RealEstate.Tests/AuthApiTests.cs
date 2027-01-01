@@ -89,6 +89,8 @@ public sealed class AuthApiTests : IDisposable
         (await Register()).EnsureSuccessStatusCode();
         var response = await client.PostAsJsonAsync("/api/auth/login", new { email, password = password + "!" });
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var payload = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Invalid email or password.", payload.GetProperty("error").GetString());
     }
 
     public void Dispose()

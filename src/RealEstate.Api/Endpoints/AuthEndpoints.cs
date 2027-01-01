@@ -31,7 +31,7 @@ public static class AuthEndpoints
                 string.IsNullOrEmpty(email) || email.Length > 160 ||
                 !MailAddress.TryCreate(email, out var address) || address.Address != email ||
                 string.IsNullOrWhiteSpace(input.Password) || input.Password.Length is < 8 or > 256)
-                return Results.BadRequest();
+                return Results.BadRequest(new { error = "Please provide a valid full name, email address, and password (8-256 characters)." });
 
             var user = new User { FullName = name, Email = email, Role = "Customer" };
             user.PasswordHash = PasswordHasher.Hash(user, input.Password);
@@ -42,7 +42,7 @@ public static class AuthEndpoints
             }
             catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteExtendedErrorCode: 2067 })
             {
-                return Results.Conflict();
+                return Results.Conflict(new { error = "An account with this email already exists." });
             }
 
             return Results.Json(Profile(user), statusCode: 201);
@@ -53,11 +53,11 @@ public static class AuthEndpoints
             var email = NormalizeEmail(input.Email);
             if (string.IsNullOrEmpty(email) || email.Length > 160 ||
                 string.IsNullOrEmpty(input.Password) || input.Password.Length > 256)
-                return Results.BadRequest();
+                return Results.BadRequest(new { error = "Email and password are required." });
 
             var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Email == email, ct);
             if (user is null || !PasswordHasher.Verify(user, input.Password))
-                return Results.Unauthorized();
+                return Results.Json(new { error = "Invalid email or password." }, statusCode: StatusCodes.Status401Unauthorized);
 
             var expiresAtUtc = DateTimeOffset.UtcNow.AddHours(1);
             var token = tokens.Protect(user.Id.ToString(), expiresAtUtc);

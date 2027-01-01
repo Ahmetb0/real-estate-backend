@@ -23,7 +23,7 @@
 - **Completed Scope:** 5 / 5 tasks (`25 Story Points`) — `SCRUM-17` to `SCRUM-21`.
 - **Increment Demonstrated:** Relational database schema, authentication/authorization rules, full Property CRUD API, Appointment management APIs, and Sprint 2 Change Challenge (`PENDING_LATE_CANCEL` approval flow).
 - **What Went Well:**
-  - Injectable clock abstraction (`now_provider`) kept deadline boundary tests 100% deterministic in CI.
+  - Injectable clock abstraction (`IClock` / `TimeProvider`) kept deadline boundary tests 100% deterministic in CI.
   - Thread-level booking lock passed 5-worker concurrent stress testing with zero double-bookings.
 - **What Didn't Go Well:**
   - Cancelled appointments initially remained in the active conflict query (`DEF-03`).
@@ -48,7 +48,7 @@
 
 ## Sprint 4 Review & Final Project Retrospective (`2026-12-28`)
 - **Completed Scope:** 5 / 5 tasks (`23 Story Points`) — `SCRUM-31` to `SCRUM-35` (**Cumulative Total: 27 / 27 issues, 125 Story Points Completed**).
-- **Increment Demonstrated:** Production-ready `v1.0.0` release verified with `86%` automated core domain coverage, zero open defects (`DEF-01` through `DEF-04` closed), verified Docker rollback procedure, full system acceptance scenarios (`AT-01` – `AT-03`), and complete Requirements Traceability Matrix (`EVIDENCE_INDEX.md`).
+- **Increment Demonstrated:** Production-ready `v1.0.0` release verified with `100%` `RealEstate.Core` line and branch coverage (`>=80%` target exceeded), zero open defects (`DEF-01` through `DEF-04` closed), verified Docker rollback procedure, full system acceptance scenarios (`AT-01` – `AT-03`), and complete Requirements Traceability Matrix (`EVIDENCE_INDEX.md`).
 - **What Went Well:**
   - Disciplined Red-Green-Refactor TDD across all 7 team members kept regression defects near zero during final integration.
   - Automated CI gates (`Oxlint` + `dotnet test --collect:"XPlat Code Coverage"` + `Vitest` + Docker build) prevented broken merges onto `main`.

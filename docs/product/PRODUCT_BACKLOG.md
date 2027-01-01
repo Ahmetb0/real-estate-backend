@@ -3,7 +3,7 @@
 | Alan | Deger |
 | :--- | :--- |
 | Backlog sahibi | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Son guncelleme | 30.12.2026 |
+| Son guncelleme | 01.01.2027 |
 | Oncelik yontemi | Must / Should / Could |
 | Gereksinim kaynagi | [`REQUIREMENTS.md`](REQUIREMENTS.md) |
 
@@ -11,16 +11,16 @@ Backlog sirasi urun degerini ve teknik bagimliliklari gosterir. Ustteki tamamlan
 
 | Sira | ID | User Story | Oncelik | Tahmin | Durum |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | US-01 | Bir ziyaretci olarak hesap olusturmak istiyorum; boylece ilan ve randevu islemlerini yapabilirim. | Must | 5 SP | Backlog |
-| 2 | US-02 | Bir kullanici olarak guvenli sekilde giris yapmak istiyorum; boylece hesabima erisebilirim. | Must | 5 SP | Backlog |
-| 3 | US-03 | Bir ziyaretci olarak ilanlari listelemek istiyorum; boylece mevcut mulkleri inceleyebilirim. | Must | 5 SP | Backlog |
-| 4 | US-04 | Bir ziyaretci olarak ilan detaylarini gormek istiyorum; boylece mulk hakkinda karar verebilirim. | Must | 3 SP | Backlog |
-| 5 | US-05 | Bir ziyaretci olarak ilanlari filtrelemek istiyorum; boylece ihtiyacima uygun mulkleri bulabilirim. | Must | 5 SP | Backlog |
-| 6 | US-06 | Bir ilan sahibi olarak ilan eklemek ve yonetmek istiyorum; boylece mulkumu yayinlayabilirim. | Must | 8 SP | Backlog |
-| 7 | US-07 | Bir kullanici olarak goruntuleme randevusu istemek istiyorum; boylece mulku ziyaret edebilirim. | Must | 8 SP | Backlog |
-| 8 | US-08 | Bir kullanici olarak favori ilanlarimi saklamak istiyorum; boylece daha sonra karsilastirabilirim. | Should | 5 SP | Backlog |
-| 9 | US-09 | Bir yonetici olarak uygunsuz ilanlari yonetmek istiyorum; boylece platform kalitesini koruyabilirim. | Should | 8 SP | Backlog |
-| 10 | US-10 | Bir kullanici olarak haritada ilanlari gormek istiyorum; boylece konuma gore arama yapabilirim. | Could | 8 SP | Backlog |
+| 1 | US-01 | Bir ziyaretci olarak hesap olusturmak istiyorum; boylece ilan ve randevu islemlerini yapabilirim. | Must | 5 SP | Done |
+| 2 | US-02 | Bir kullanici olarak guvenli sekilde giris yapmak istiyorum; boylece hesabima erisebilirim. | Must | 5 SP | Done |
+| 3 | US-03 | Bir ziyaretci olarak ilanlari listelemek istiyorum; boylece mevcut mulkleri inceleyebilirim. | Must | 5 SP | Done |
+| 4 | US-04 | Bir ziyaretci olarak ilan detaylarini gormek istiyorum; boylece mulk hakkinda karar verebilirim. | Must | 3 SP | Done |
+| 5 | US-05 | Bir ziyaretci olarak ilanlari filtrelemek istiyorum; boylece ihtiyacima uygun mulkleri bulabilirim. | Must | 5 SP | Done |
+| 6 | US-06 | Bir ilan sahibi olarak ilan eklemek ve yonetmek istiyorum; boylece mulkumu yayinlayabilirim. | Must | 8 SP | Done |
+| 7 | US-07 | Bir kullanici olarak goruntuleme randevusu istemek istiyorum; boylece mulku ziyaret edebilirim. | Must | 8 SP | Done |
+| 8 | US-08 | Bir kullanici olarak favori ilanlarimi saklamak istiyorum; boylece daha sonra karsilastirabilirim. | Should | 5 SP | Deferred (Post-MVP) |
+| 9 | US-09 | Bir yonetici olarak uygunsuz ilanlari yonetmek istiyorum; boylece platform kalitesini koruyabilirim. | Should | 8 SP | Done |
+| 10 | US-10 | Bir kullanici olarak haritada ilanlari gormek istiyorum; boylece konuma gore arama yapabilirim. | Could | 8 SP | Deferred (Post-MVP) |
 
 ## Gereksinim Izlenebilirligi
 

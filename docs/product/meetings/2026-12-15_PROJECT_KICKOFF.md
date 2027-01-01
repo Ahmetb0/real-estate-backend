@@ -5,7 +5,7 @@
 | Toplanti | Real Estate Site - Proje Baslangici |
 | Tarih | 15.12.2026 |
 | Hazirlayan | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Durum | Karar kaydi; katilimci onayi bekliyor |
+| Durum | Onaylandi (01.01.2027) |
 
 ## Planlanan Katilimcilar
 
