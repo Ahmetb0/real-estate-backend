@@ -1,6 +1,6 @@
 # Real Estate Site
 
-Real Estate Site, satilik ve kiralik emlak ilanlarinin listelenmesi, filtrelenmesi, yonetilmesi ve ilan goruntuleme randevularinin planlanmasi icin gelistirilen bir web uygulamasidir.
+Real Estate Site is a web application for listing, filtering and managing properties for sale and rent, and for scheduling property viewing appointments.
 
 ## Technology
 
@@ -9,11 +9,9 @@ Real Estate Site, satilik ve kiralik emlak ilanlarinin listelenmesi, filtrelenme
 - Tests: xUnit
 - CI/CD: GitHub Actions
 
-FastAPI yalnizca ogretim elemani onayi ve ekip karari sonrasinda alternatif olarak degerlendirilecektir.
-
 ## Team
 
-| Ogrenci No | Ad Soyad | Rol |
+| Student ID | Name | Role |
 | :--- | :--- | :--- |
 | 220315048 | Ahmet Bozkurt | DevOps |
 | 220315019 | Batuhan Biçen | Backend Developer |

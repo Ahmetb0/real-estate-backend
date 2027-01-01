@@ -64,7 +64,7 @@ The [workflow](../.github/workflows/ci.yml) ran [Build & Test](https://github.co
 
 - **Independent setup (completed 2027-01-01).** Both the [independent verification record](independent-setup-evidence.md) (Nisa Şanverdi, backend `v1.1.0`) and the [clean-slate acceptance record](independent_setup_acceptance_evidence_scrum_34.md) (`AT-01`–`AT-03`) are complete.
 - **Rollback (completed 2027-01-01).** The [rollback drill record](rollback_drill_evidence_scrum_33.md) documents the `v1.1.0-broken` → `v1.0.0` recovery, `/health` HTTP 200 verification, and SQLite persistence check.
-- **Acceptance and publication (updated 2027-01-01).** Product Owner acceptance decisions (`Kabul` for Sprint 1–4 and `Kosullu Kabul` for Post-S4) are recorded in [PRODUCT_ACCEPTANCE_LOG.md](product/PRODUCT_ACCEPTANCE_LOG.md), and releases `v1.0.0`, `v1.0.1`, and `v1.1.0` are tagged.
+- **Acceptance and publication (updated 2027-01-01).** Product Owner acceptance decisions (`Accepted` for Sprint 1–4 and `Conditionally accepted` for Post-S4) are recorded in [PRODUCT_ACCEPTANCE_LOG.md](product/PRODUCT_ACCEPTANCE_LOG.md), and releases `v1.0.0`, `v1.0.1`, and `v1.1.0` are tagged.
 
 ## Final presentation guide
 

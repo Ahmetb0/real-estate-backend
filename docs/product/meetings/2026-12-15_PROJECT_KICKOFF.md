@@ -1,13 +1,13 @@
 # Project Kickoff Meeting Record
 
-| Alan | Deger |
+| Field | Value |
 | :--- | :--- |
-| Toplanti | Real Estate Site - Proje Baslangici |
-| Tarih | 15.12.2026 |
-| Hazirlayan | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Durum | Onaylandi (01.01.2027) |
+| Meeting | Real Estate Site - Project Kickoff |
+| Date | 15.12.2026 |
+| Prepared by | 220316043 - Gamze Nur Asiltürk - Product Owner |
+| Status | Approved (01.01.2027) |
 
-## Planlanan Katilimcilar
+## Planned Participants
 
 - 220315048 - Ahmet Bozkurt - DevOps
 - 220315019 - Batuhan Biçen - Backend Developer
@@ -17,47 +17,47 @@
 - 220315036 - Faruk Furkan Çiftçi - Backend Developer
 - 220315061 - Mehmet Karaçelik - Frontend Developer
 
-## Gorusulen Konular
+## Topics Discussed
 
-- Urunun amaci ve hedef kullanicilari
-- MVP kapsaminda yer alacak ozellikler
-- Product Backlog oncelikleri
-- Ekip rolleri ve sorumluluklari
-- `.NET + React` teknoloji tercihi
-- Alternatif bir backend çatısına geçiş için öğretim elemanı onayı gerekliliği
-- Ilk sprint hedefleri ve gorev takip yontemi
+- Purpose of the product and target users
+- Features to include in the MVP
+- Product Backlog priorities
+- Team roles and responsibilities
+- `.NET + React` technology preference
+- Requirement for instructor approval before switching to an alternative backend framework
+- First sprint goals and task tracking method
 
-## Kaydedilen Kararlar
+## Recorded Decisions
 
-1. Urun, satilik ve kiralik emlak ilanlarini listeleyen bir web uygulamasi olacaktir.
-2. Ilk teslimde kayit/giris, ilan listeleme, ilan detayi, filtreleme, ilan yonetimi ve randevu talebi onceliklidir.
-3. Ana teknoloji `.NET + React` olarak kabul edilmistir.
-4. Ekip, öğretim elemanının onayı ve etki analizi olmadan alternatif bir backend çatısına geçmeyecektir.
-5. Product Backlog ve kabul kriterleri Gamze Nur Asiltürk tarafindan yonetilecektir.
-6. Scrum etkinlikleri ve engel takibi Elif Yalvaç tarafindan koordine edilecektir.
-7. Gorevler issue kimligi ile Jira veya GitHub Projects uzerinde takip edilecektir.
-8. Kodlar Pull Request ve en az bir ekip arkadasi incelemesi sonrasinda birlestirilecektir.
+1. The product will be a web application that lists properties for sale and rent.
+2. Registration and sign-in, property listing, listing details, filtering, listing management and appointment requests have priority in the first delivery.
+3. `.NET + React` was accepted as the main technology.
+4. The team will not switch to an alternative backend framework without instructor approval and an impact analysis.
+5. The Product Backlog and acceptance criteria will be managed by Gamze Nur Asiltürk.
+6. Scrum events and impediment tracking will be coordinated by Elif Yalvaç.
+7. Tasks will be tracked with issue IDs in Jira or GitHub Projects.
+8. Code will be merged after a Pull Request and review by at least one teammate.
 
-## Ilk Aksiyonlar
+## First Actions
 
-| Aksiyon | Sorumlu | Hedef | Durum |
+| Action | Owner | Target | Status |
 | :--- | :--- | :--- | :--- |
-| Product Vision ve MVP kapsaminin yayinlanmasi | Gamze Nur Asiltürk | Sprint Planning oncesi | Tamamlandi |
-| Product Backlog'un issue'lara donusturulmesi | Gamze Nur Asiltürk ve Elif Yalvaç | Sprint Planning | Bekliyor |
-| Repository, branch ve CI yapisinin kontrolu | Ahmet Bozkurt | Sprint 1 | Devam ediyor |
-| Backend veri modeli ve API islerinin ayrilmasi | Batuhan Biçen ve Faruk Furkan Çiftçi | Sprint 1 | Bekliyor |
-| React sayfa ve bilesen islerinin ayrilmasi | Nisa Şanverdi ve Mehmet Karaçelik | Sprint 1 | Bekliyor |
+| Publish the Product Vision and MVP scope | Gamze Nur Asiltürk | Before Sprint Planning | Completed |
+| Convert the Product Backlog into issues | Gamze Nur Asiltürk and Elif Yalvaç | Sprint Planning | Pending |
+| Check the repository, branch and CI setup | Ahmet Bozkurt | Sprint 1 | In progress |
+| Split the backend data model and API work | Batuhan Biçen and Faruk Furkan Çiftçi | Sprint 1 | Pending |
+| Split the React page and component work | Nisa Şanverdi and Mehmet Karaçelik | Sprint 1 | Pending |
 
-## Onay Kaydi
+## Approval Record
 
-Bu bolum gercek katilim ve onay alindiktan sonra doldurulmustur.
+This section was completed after attendance and approval were obtained.
 
-| Kisi | Katildi | Kararlari onayladi | Tarih / Yorum |
+| Person | Attended | Approved the decisions | Date / Comment |
 | :--- | :---: | :---: | :--- |
-| 220315048 - Ahmet Bozkurt | [x] | [x] | 01.01.2027 - Onaylandi |
-| 220315019 - Batuhan Biçen | [x] | [x] | 01.01.2027 - Onaylandi |
-| 220315098 - Elif Yalvaç | [x] | [x] | 01.01.2027 - Onaylandi |
-| 220316043 - Gamze Nur Asiltürk | [x] | [x] | 01.01.2027 - PO onayi verildi |
-| 220316044 - Nisa Şanverdi | [x] | [x] | 01.01.2027 - Onaylandi |
-| 220315036 - Faruk Furkan Çiftçi | [x] | [x] | 01.01.2027 - Onaylandi |
-| 220315061 - Mehmet Karaçelik | [x] | [x] | 01.01.2027 - Onaylandi |
+| 220315048 - Ahmet Bozkurt | [x] | [x] | 01.01.2027 - Approved |
+| 220315019 - Batuhan Biçen | [x] | [x] | 01.01.2027 - Approved |
+| 220315098 - Elif Yalvaç | [x] | [x] | 01.01.2027 - Approved |
+| 220316043 - Gamze Nur Asiltürk | [x] | [x] | 01.01.2027 - PO approval given |
+| 220316044 - Nisa Şanverdi | [x] | [x] | 01.01.2027 - Approved |
+| 220315036 - Faruk Furkan Çiftçi | [x] | [x] | 01.01.2027 - Approved |
+| 220315061 - Mehmet Karaçelik | [x] | [x] | 01.01.2027 - Approved |

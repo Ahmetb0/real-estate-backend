@@ -1,44 +1,44 @@
 # Product Vision - Real Estate Site
 
-| Alan | Deger |
+| Field | Value |
 | :--- | :--- |
-| Dokuman sahibi | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Tarih | 15.12.2026 |
-| Surum | 1.0 |
-| Durum | Onay icin ekip ile paylasildi |
+| Document owner | 220316043 - Gamze Nur Asiltürk - Product Owner |
+| Date | 15.12.2026 |
+| Version | 1.0 |
+| Status | Shared with the team for approval |
 
 ## Problem
 
-Ev arayan kullanicilar ilanlari farkli kaynaklarda incelemek, temel bilgileri karsilastirmak ve mulk sahibiyle iletisime gecmek icin zaman kaybetmektedir. Mulk sahipleri ve emlak danismanlari ise ilanlarini duzenli ve erisilebilir bir ortamda yayinlayabilmelidir.
+People looking for a home lose time reviewing listings in different sources, comparing basic information and contacting property owners. Property owners and real estate agents need an organized and accessible place to publish their listings.
 
-## Urun Vizyonu
+## Product Vision
 
-Real Estate Site; satilik ve kiralik emlak ilanlarinin tek noktadan yayinlanabildigi, aranabildigi ve filtrelenebildigi, kullanicilarin uygun ilanlara hizli sekilde ulasmasini saglayan bir web uygulamasidir.
+Real Estate Site is a web application where sale and rental listings can be published, searched and filtered in one place, helping users reach suitable listings quickly.
 
-## Hedef Kullanicilar
+## Target Users
 
-- Satilik veya kiralik ev arayan ziyaretciler
-- Kendi mulkunu yayinlamak isteyen mulk sahipleri
-- Birden fazla ilani yoneten emlak danismanlari
-- Icerik ve kullanici denetimi yapan sistem yoneticileri
+- Visitors looking for a home to buy or rent
+- Property owners who want to publish their own property
+- Real estate agents who manage several listings
+- System administrators who moderate content and users
 
-## Deger Onerisi
+## Value Proposition
 
-- Konum, fiyat ve ilan turune gore hizli arama
-- Ilan bilgilerinin ve fotograflarinin anlasilir sunumu
-- Kayitli kullanicilar icin ilan yonetimi
-- Ilan goruntuleme randevularinin kontrollu planlanmasi
-- Guvenilir ve izlenebilir temel yonetim sureci
+- Fast search by location, price and listing type
+- Clear presentation of listing information and photos
+- Listing management for registered users
+- Controlled scheduling of property viewing appointments
+- A reliable and traceable basic management process
 
-## Basari Olcutleri
+## Success Criteria
 
-- Kullanici kayit olup oturum acabilir.
-- Ziyaretci ilanlari listeleyebilir ve filtreleyebilir.
-- Kayitli kullanici kendi ilanini ekleyebilir, duzenleyebilir ve silebilir.
-- Kullanici uygun bir zaman icin goruntuleme randevusu talep edebilir.
-- Ayni zaman araliginda cakisan randevu olusturulamaz.
-- Temel kullanici senaryolari mobil ve masaustu ekranlarda tamamlanabilir.
+- A user can register and sign in.
+- A visitor can list and filter properties.
+- A registered user can add, edit and delete their own listing.
+- A user can request a viewing appointment for a suitable time.
+- An overlapping appointment cannot be created for the same time range.
+- The main user scenarios can be completed on mobile and desktop screens.
 
-## Product Owner Sorumlulugu
+## Product Owner Responsibility
 
-Gamze Nur Asiltürk; urun vizyonunu, kapsam ve oncelikleri belirler, Product Backlog'u guncel tutar, kabul kriterlerini netlestirir ve Sprint Review sirasinda tamamlanan maddeleri kabul kriterlerine gore degerlendirir.
+Gamze Nur Asiltürk sets the product vision, scope and priorities, keeps the Product Backlog up to date, clarifies acceptance criteria and evaluates completed items against those criteria during the Sprint Review.
