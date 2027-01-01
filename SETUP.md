@@ -9,6 +9,13 @@ This guide explains how to set up, run, test, reset, and roll back the `real-est
 - **Docker** and **Docker Compose** (v2+, required for containerized runs)
 - **curl** (for smoke testing `/health` and `/api/listings`)
 
+**Windows notes**
+
+- Install the SDK with `winget install Microsoft.DotNet.SDK.9`, then open a new terminal.
+- Docker Desktop needs the `VirtualMachinePlatform` and `Microsoft-Windows-Subsystem-Linux` Windows features. Enable them in an administrator PowerShell with `Enable-WindowsOptionalFeature -Online -FeatureName <name> -All -NoRestart`, restart, then run `wsl --update --web-download`.
+- Keep enough free space on drive C:. The WSL update alone needed about 1.5 GB. The full setup was verified with 13.6 GB free.
+- Start Docker Desktop and wait for **Engine running** before using `docker compose`.
+
 ## 2. Configuration & Safe Logging
 
 Default non-sensitive configuration lives in `src/RealEstate.Api/appsettings.json`, and an annotated reference template is provided in `src/RealEstate.Api/appsettings.Example.json`.
@@ -44,7 +51,7 @@ On first startup, the API automatically creates `data/realestate.db` (if missing
 
 ## 4. Running with Docker Compose
 
-Build and start the containerized API with persistent SQLite storage via the `realestate_data` named volume:
+From the repository root, build and start the containerized API with persistent SQLite storage via the `realestate_data` named volume:
 
 ```bash
 docker compose up --build -d
