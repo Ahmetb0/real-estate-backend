@@ -253,6 +253,28 @@ public sealed class RbacAndAdminIntegrationTests : IDisposable
         Assert.Equal(HttpStatusCode.Forbidden, confirmOther.StatusCode);
     }
 
+    [Fact]
+    public async Task SeededAgent_CanLoginWithDemoCredentials_AndAccessAssignedAppointmentsOnly()
+    {
+        using var agentClient = await LoginWithCredentialsAsync("alex.agent@example.test", "12345678");
+
+        var me = await agentClient.GetFromJsonAsync<JsonElement>("/api/auth/me");
+        Assert.Equal("Agent", me.GetProperty("role").GetString());
+        Assert.Equal("alex.agent@example.test", me.GetProperty("email").GetString());
+
+        var propertiesResponse = await agentClient.GetAsync("/api/properties");
+        Assert.Equal(HttpStatusCode.OK, propertiesResponse.StatusCode);
+
+        var assignedAppointments = await agentClient.GetFromJsonAsync<List<AppointmentResponse>>("/api/appointments");
+        Assert.NotNull(assignedAppointments);
+        Assert.Equal(2, assignedAppointments.Count);
+        Assert.All(assignedAppointments, a => Assert.Equal(1, a.AgentId));
+
+        // Seeded appointment #2 belongs to Agent 2 (Property 3) and must return 403 Forbidden.
+        var confirmUnassigned = await agentClient.PostAsync("/api/appointments/2/confirm", content: null);
+        Assert.Equal(HttpStatusCode.Forbidden, confirmUnassigned.StatusCode);
+    }
+
     public void Dispose()
     {
         _factory.Dispose();

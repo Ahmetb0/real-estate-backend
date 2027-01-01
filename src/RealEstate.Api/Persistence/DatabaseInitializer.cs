@@ -47,6 +47,7 @@ public static class DatabaseInitializer
         if (hasExistingData)
         {
             await EnsureAdminUserAsync(dbContext, logger, cancellationToken);
+            await EnsureDemoAgentPasswordAsync(dbContext, logger, cancellationToken);
             logger.LogInformation("Database already initialized; skipping synthetic seed data.");
             return;
         }
@@ -54,6 +55,15 @@ public static class DatabaseInitializer
         var seedTimestampUtc = new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc);
 
         // Synthetic, non-personal placeholder records for repeatable local and CI runs.
+        var demoAgentUser = new User
+        {
+            FullName = "Alex Morgan (Synthetic)",
+            Email = "alex.agent@example.test",
+            Role = "Agent",
+            CreatedAtUtc = seedTimestampUtc
+        };
+        demoAgentUser.PasswordHash = PasswordHasher.Hash(demoAgentUser, "12345678");
+
         var users = new List<User>
         {
             new()
@@ -64,14 +74,7 @@ public static class DatabaseInitializer
                 Role = "Customer",
                 CreatedAtUtc = seedTimestampUtc
             },
-            new()
-            {
-                FullName = "Alex Morgan (Synthetic)",
-                Email = "alex.agent@example.test",
-                PasswordHash = "SYNTHETIC_DEMO_HASH_AGENT_01",
-                Role = "Agent",
-                CreatedAtUtc = seedTimestampUtc
-            }
+            demoAgentUser
         };
 
         dbContext.Users.AddRange(users);
@@ -279,6 +282,28 @@ public static class DatabaseInitializer
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Seeded default Admin account ({AdminEmail}).", adminEmail);
+    }
+
+    private static async Task EnsureDemoAgentPasswordAsync(
+        RealEstateDbContext dbContext,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        const string agentEmail = "alex.agent@example.test";
+        const string legacyPlaceholderHash = "SYNTHETIC_DEMO_HASH_AGENT_01";
+
+        var agentUser = await dbContext.Users
+            .SingleOrDefaultAsync(u => u.Email == agentEmail, cancellationToken);
+
+        if (agentUser is null || agentUser.PasswordHash != legacyPlaceholderHash)
+        {
+            return;
+        }
+
+        agentUser.PasswordHash = PasswordHasher.Hash(agentUser, "12345678");
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Upgraded demo Agent account ({AgentEmail}) to a login-ready password hash.", agentEmail);
     }
 
     private static void EnsureDatabaseDirectoryExists(string? connectionString)
