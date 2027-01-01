@@ -1,79 +1,70 @@
-# Master Evidence Index — Real Estate Backend (`real-estate-backend`)
+# PropView software engineering evidence
 
-**Repository:** `Ahmetb0/real-estate-backend`  
-**Tech Stack:** C# / .NET 9.0 (`RealEstate.Core`, `RealEstate.Api`, `RealEstate.Tests` — xUnit + EF Core SQLite + Docker Compose + GitHub Actions)  
-**Purpose:** Single master traceability index for Software Engineering rubric evaluation (maintained collaboratively by DevOps and Scrum Master).
+This review covers backend [b01514e](https://github.com/Ahmetb0/real-estate-backend/commit/b01514e) on main. The [CI run](https://github.com/Ahmetb0/real-estate-backend/actions/runs/52721221411) passed both jobs. The release table lists later tag evidence separately.
 
----
+## Product and architecture
 
-## 1. Master Evidence Matrix (Repository, DevOps, CI/CD, TDD & Delivery)
+| Review question | Evidence |
+| --- | --- |
+| Who built the product and why? | [Overview](../README.md), [team roles](product/TEAM_ROLES.md), [vision](product/PRODUCT_VISION.md), [product evidence](product/PO_EVIDENCE_INDEX.md) |
+| What can the customer do? | [Scope](product/MVP_SCOPE.md), [requirements](product/REQUIREMENTS.md), [SRS](product/SRS.md), [backlog](product/PRODUCT_BACKLOG.md) |
+| How does booking work? | [Use cases](uml/use-case.png), [normal sequence](uml/sequence-booking-normal.png), [conflict sequence](uml/sequence-booking-conflict.png) |
+| Which tools support delivery? | [Technology decision](product/TECHNOLOGY_DECISION.md), [toolchain](toolchain/toolchain.md), [integration diagram](toolchain/toolchain-integration.png) |
+| How does the team review changes? | [Definition of Done](DEFINITION_OF_DONE.md), [PR template](../.github/pull_request_template.md), [review example](https://github.com/Ahmetb0/real-estate-backend/pull/1) |
 
-| Area | Evidence Item | File / Artifact Path | Commit / PR / Tag Reference | Status / Verification Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **Repository & Toolchain** | Project Overview & Team Roles | `README.md`, `docs/product/TEAM_ROLES.md` | Existing repository baseline | Lists team roster, technology stack, and links to PO and process docs. |
-| **Repository & Toolchain** | Toolchain Integration Matrix & Diagram | `docs/toolchain/toolchain.md`, `docs/toolchain/toolchain-integration.png` | Existing repository baseline | Maps Jira, GitHub, .NET CLI/xUnit, Vite/Vitest, GitHub Actions, and Docker. |
-| **Repository & Toolchain** | Definition of Done & PR Template | `docs/DEFINITION_OF_DONE.md`, `.github/pull_request_template.md` | Existing repository baseline | Defines PR review, test pass, CI green check, and documentation gates. |
-| **CI/CD & Branch Protection** | Backend CI & Release-Gate Pipeline | `.github/workflows/ci.yml` | `[PASTE REAL OUTPUT HERE]` | Runs `Build & Test` (coverage + TRX with `if: always()`) and gated `Package & Container Smoke Test` (`needs: build-and-test`, triggered on `main` and `v*` tags). |
-| **CI/CD & Branch Protection** | CI Red/Green Revision Evidence | `docs/ci-evidence.md` | RED: `44444f1`, GREEN: `af66717` | CI Run URLs: `[PASTE REAL OUTPUT HERE]` |
-| **CI/CD & Branch Protection** | Branch Protection & Peer Review Evidence | `docs/evidence/pr1_batuhan_approved_merged_1.jpeg`, `pr1_batuhan_approved_merged_2.jpeg`, `pr1_batuhan_approved_merged_3.png` | PR `#1` (Approved & merged by Batuhan Biçen) | Enforces approving review and CI status checks before merging to `main`. |
-| **TDD Evidence** | Cancellation Deadline Boundary TDD Cycle (Red → Green → Refactor) | `docs/tdd-cancellation-deadline.md`, `src/RealEstate.Core/CancellationPolicy.cs`, `tests/RealEstate.Tests/CancellationDeadlineTests.cs` | RED: `44444f1`, GREEN: `af66717`, REFACTOR: `d74f039` | Deterministic `IClock`-based 24-hour cancellation deadline rule with boundary tests. |
-| **TDD Evidence** | Adjacent Appointment Conflict TDD Cycle (`SCRUM-12` / `REQ-05`) | `tests/RealEstate.Tests/AppointmentConflictTests.cs`, `docs/evidence/tdd_red_ci.PNG`, `docs/evidence/tdd_green_ci.PNG` | RED: `2658a16`, GREEN: `386baee`, PR `#1` | Verified adjacent, overlapping, cancelled, and invalid interval cases (detailed in Section 2). |
-| **Packaging & Delivery** | Containerization, Compose & SQLite Persistence | `Dockerfile`, `.dockerignore`, `docker-compose.yml`, `src/RealEstate.Api/Persistence/` | `[PASTE REAL OUTPUT HERE]` | Multi-stage .NET 9.0 image, named volume `realestate_data:/app/data`, `/health` check, repeatable synthetic seed data, and configurable CORS. |
-| **Packaging & Delivery** | Integration Tests (`/health`, Seed Idempotency & CORS) | `tests/RealEstate.Tests/HealthEndpointTests.cs`, `tests/RealEstate.Tests/CorsTests.cs` | `[PASTE REAL OUTPUT HERE]` | Automated `WebApplicationFactory` verification of `/health`, SQLite seeding, and `Access-Control-Allow-Origin`. |
-| **Operations & Setup** | Independent Setup & Recovery Guide | `SETUP.md`, `scripts/reset-db.sh`, `scripts/reset-db.ps1`, `src/RealEstate.Api/appsettings.Example.json` | `[PASTE REAL OUTPUT HERE]` | Covers prerequisites, local run/test, Docker Compose, `/health` curl check, data reset, and rollback. |
-| **Operations & Setup** | Independent Setup Verification Record | `docs/independent-setup-evidence.md` | `[PASTE REAL OUTPUT HERE]` | To be completed by a non-DevOps teammate following `SETUP.md`. |
-| **Operations & Setup** | Rollback & SQLite Recovery Rehearsal | `docs/rollback-evidence.md` | `[PASTE REAL OUTPUT HERE]` | Rehearsal template for rolling back Docker image tags while preserving/recovering `realestate_data`. |
-| **Product Governance** | Product Owner Evidence Index | `docs/product/PO_EVIDENCE_INDEX.md` | Existing repository baseline | Links Product Vision, MVP Scope, Requirements, Backlog, and Acceptance Log. |
+## Implementation and test evidence
 
----
+| Scenario | Implementation and verification |
+| --- | --- |
+| Account registration and login | [PR 14](https://github.com/Ahmetb0/real-estate-backend/pull/14) and [authentication tests](../tests/RealEstate.Tests/AuthApiTests.cs) |
+| Property search and agent access | [Property API](../src/RealEstate.Api/Endpoints/PropertyEndpoints.cs) and [authorization tests](../tests/RealEstate.Tests/PropertyAuthorizationTests.cs) |
+| Adjacent and overlapping appointments | [Scheduling tests](../tests/RealEstate.Tests/AppointmentConflictTests.cs) allow a viewing at 11:00 after a 10:00–11:00 booking. An overlapping request returns HTTP 409 in the [API tests](../tests/RealEstate.Tests/AppointmentApiTests.cs). |
+| Rebooking after cancellation (DEF-03) | [Slot release](https://github.com/Ahmetb0/real-estate-backend/pull/10) and [booking service](../src/RealEstate.Api/Services/BookingService.cs). The API test CreateAppointment_AllowsRebooking_WhenExistingSlotIsCancelled checks reuse of the same slot. |
+| Late cancellation | The [configuration](../src/RealEstate.Api/appsettings.json) sets a two-hour threshold. The [policy](../src/RealEstate.Core/Authorization/AppointmentCancellationPolicy.cs) allows immediate cancellation at exactly two hours. Below that threshold, only the assigned active agent can decide a pending request. See [review endpoints](../src/RealEstate.Api/Endpoints/CancellationEndpoints.cs) and [access tests](../tests/RealEstate.Tests/CancellationApiTests.cs). |
+| Frontend integration | [Frontend PR 6](https://github.com/Ahmetb0/real-estate-frontend/pull/6) covers the typed client. Its [checks](https://github.com/Ahmetb0/real-estate-frontend/actions/runs/53001509049) passed. The PR was open at review time. |
+| Core coverage | [SCRUM-31 report](coverage-evidence.md), [capture](evidence/scrum31_core_coverage.PNG) and [PR 19](https://github.com/Ahmetb0/real-estate-backend/pull/19). This run passed 98 of 98 tests. RealEstate.Core reached 100% line and branch coverage against an 80% target. This figure applies only to Core. |
 
-## 2. Detailed TDD & CI/CD Evidence Matrix (`SCRUM-12`)
+### Test-driven development and peer review
 
-**Feature / Story:** `SCRUM-12` — Adjacent Viewing Appointment Boundary Validation (`REQ-05`)  
-**Author / Assignee:** 220315098 - Elif Yalvaç (`@elifyalvac`)  
-**Peer Reviewer & Merger:** 220315019 - Batuhan Biçen  
-**Pull Request:** `#1` — `feat(SCRUM-12): Implement adjacent appointments rule & TDD tests` (Status: **Merged** into `main`)
+| ID | Evidence | Interpretation |
+| --- | --- | --- |
+| EV-01 | [Failed run at 2658a16](https://github.com/Ahmetb0/real-estate-backend/actions/runs/49287351148), [CI screenshot](evidence/tdd_red_ci.PNG), [local result](evidence/tdd_red_dotnet_test_evidence.PNG) | The team added the adjacent appointment tests first. |
+| EV-02 | [Passing run at 386baee](https://github.com/Ahmetb0/real-estate-backend/actions/runs/49287951742), [CI screenshot](evidence/tdd_green_ci.PNG), [local result](evidence/tdd_green_dotnet_test_evidence.PNG) | The scheduling implementation passed the tests. |
+| EV-03 | [PR 1 commits](https://github.com/Ahmetb0/real-estate-backend/pull/1/commits), [commit history](evidence/pr1_commits.PNG) | The test commit precedes the implementation. |
+| EV-04 | [Review](evidence/pr1_batuhan_approved_merged_1.jpeg), [approval](evidence/pr1_batuhan_approved_merged_2.jpeg), [merge](evidence/pr1_batuhan_approved_merged_3.png) | These captures document review of PR 1. |
 
-| Evidence ID | Rubric Criterion | Artifact / Screenshot File | Commit / PR Reference | Verification Summary |
-| :--- | :--- | :--- | :--- | :--- |
-| **EV-01** | **TDD — RED Phase** (Failing Test First) | `docs/evidence/tdd_red_ci.PNG`, `docs/evidence/tdd_red_test_evidence_in_cmd.PNG` | Commit `2658a16` (`test(SCRUM-12)`) | Added unit tests in `tests/RealEstate.Tests/AppointmentConflictTests.cs` before implementing `AppointmentScheduler`. GitHub Actions (`Backend CI / build-and-test`) failed as expected. |
-| **EV-02** | **TDD — GREEN Phase** (Minimal Passing Implementation) | `docs/evidence/tdd_green_ci.PNG`, `docs/evidence/tdd_green_test_evidence_in_cmd.PNG` | Commit `386baee` (`feat(SCRUM-12)`) | Implemented `AppointmentScheduler.HasTimeConflict` using strict interval inequality (`newStart < slot.EndTime && newEnd > slot.StartTime`). GitHub Actions passed. |
-| **EV-03** | **TDD Commit Chronology** | `docs/evidence/pr1_commits.PNG` | PR `#1` (`Commits` tab) | Demonstrates strict `test(SCRUM-12)` -> `feat(SCRUM-12)` commit sequence on feature branch `feature/SCRUM-12-adjacent-appointments`. |
-| **EV-04** | **Branch Protection & Peer Code Review** | `docs/evidence/pr1_batuhan_approved_merged_1.jpeg` – `_3.png` | PR `#1` (`Conversation` / `Files changed`) | Enforced `At least 1 approving review is required` rule. Peer reviewer Batuhan reviewed `Files changed`, submitted an Approve review, and merged PR `#1` into `main`. |
+The earlier [24-hour deadline exercise](tdd-cancellation-deadline.md) has its own [revision record](ci-evidence.md). Compare the [test](https://github.com/Ahmetb0/real-estate-backend/commit/44444f1), [implementation](https://github.com/Ahmetb0/real-estate-backend/commit/af66717) and [refactor](https://github.com/Ahmetb0/real-estate-backend/commit/d74f039). GitHub Actions returned no runs for the two original deadline revisions. The failed and passing runs above belong to the adjacent appointment tests. The live cancellation API uses the separate two-hour policy above.
 
----
+## Sprint records
 
-## 3. Scrum Process Artifacts
+| Sprint | Planning | Jira | Board history |
+| --- | --- | --- | --- |
+| 1 | [Plan](scrum/SPRINT_1_PLANNING.md) | [Sprint 1](evidence/sprint1.PNG) | [Capture 1](evidence/sprint1_board_0.PNG), [Capture 2](evidence/sprint1_board_1.PNG), [Capture 3](evidence/sprint1_board_2.PNG) |
+| 2 | [Plan](scrum/SPRINT_2_PLANNING.md) | [Sprint 2](evidence/sprint2.PNG) | [Capture 1](evidence/sprint2_board_0.PNG), [Capture 2](evidence/sprint2_board_1.PNG), [Capture 3](evidence/sprint2_board_2.PNG) |
+| 3 | [Plan](scrum/SPRINT_3_PLANNING.md) | [Sprint 3](evidence/sprint3.PNG) | [Capture 1](evidence/sprint3_board_0.PNG), [Capture 2](evidence/sprint3_board_1.PNG), [Capture 3](evidence/sprint3_board_2.PNG) |
+| 4 | [Plan](scrum/SPRINT_4_PLANNING.md) | [Sprint 4](evidence/sprint4.PNG) | [Capture 1](evidence/sprint4_board_0.PNG), [Capture 2](evidence/sprint4_board_1.PNG), [Capture 3](evidence/sprint4_board_2.PNG) |
 
-| Artifact | Repository Path | Scope |
-| :--- | :--- | :--- |
-| **Sprint 1–4 Planning Records** | `docs/scrum/SPRINT_1_PLANNING.md` – `SPRINT_4_PLANNING.md` | Sprint goals, backlog items (`SCRUM-12`), story points, and acceptance criteria. |
-| **Sprint Boards & Completion Screenshots** | `docs/evidence/sprint1*.PNG` – `docs/evidence/sprint4*.PNG` | Jira sprint planning, board progress, and sprint completion evidence. |
-| **Daily Scrum Log** | `docs/scrum/DAILY_SCRUM_LOG.md` | Daily progress updates, blockers, and coordination across backend (`Ahmetb0/real-estate-backend`) and frontend (`Ahmetb0/real-estate-frontend`). |
-| **Defect Log** | `docs/scrum/DEFECT_LOG.md` | Boundary condition defect analysis for back-to-back appointment slots (e.g., `10:00–11:00` and `11:00–12:00`). |
-| **Sprint Retrospective Log** | `docs/scrum/RETROSPECTIVE_LOG.md` | Team reflection on TDD discipline, CI automation, and PR review workflow. |
+[Daily Scrum](scrum/DAILY_SCRUM_LOG.md), [defect log](scrum/DEFECT_LOG.md) and [retrospectives](scrum/RETROSPECTIVE_LOG.md) track progress and corrective action.
 
----
+## Build, packaging and release history
 
-## 4. Upcoming Milestones & Release Traceability Placeholders
+The [workflow](../.github/workflows/ci.yml) ran [Build & Test](https://github.com/Ahmetb0/real-estate-backend/actions/runs/52721221411/job/163167230736) and [Package & Container Smoke Test](https://github.com/Ahmetb0/real-estate-backend/actions/runs/52721221411/job/163167624775). See the [Dockerfile](../Dockerfile), [Compose configuration](../docker-compose.yml), [health tests](../tests/RealEstate.Tests/HealthEndpointTests.cs) and [CORS tests](../tests/RealEstate.Tests/CorsTests.cs).
 
-*(To be populated by the Scrum Master and DevOps as sprints close and release tags are published.)*
+| Backend tag | Commit | GitHub Actions |
+| --- | --- | --- |
+| [v0.1.0](https://github.com/Ahmetb0/real-estate-backend/tree/v0.1.0) | [7ca7eab](https://github.com/Ahmetb0/real-estate-backend/commit/7ca7eab) | [Passed](https://github.com/Ahmetb0/real-estate-backend/actions/runs/51412271106) |
+| [v0.1.1](https://github.com/Ahmetb0/real-estate-backend/tree/v0.1.1) | [b56cdc9](https://github.com/Ahmetb0/real-estate-backend/commit/b56cdc9) | [Passed](https://github.com/Ahmetb0/real-estate-backend/actions/runs/52513298195) |
+| [v0.2.0](https://github.com/Ahmetb0/real-estate-backend/tree/v0.2.0) | [b01514e](https://github.com/Ahmetb0/real-estate-backend/commit/b01514e) | [Passed](https://github.com/Ahmetb0/real-estate-backend/actions/runs/52721669781) |
+| [v0.3.0](https://github.com/Ahmetb0/real-estate-backend/tree/v0.3.0) | [dd51a95](https://github.com/Ahmetb0/real-estate-backend/commit/dd51a95) | [Passed](https://github.com/Ahmetb0/real-estate-backend/actions/runs/53001552000) |
 
-| Milestone / Release | Git Tag | Commit SHA | CI Run URL | Evidence / Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| **Sprint 2 Review & Demo** | `[PASTE REAL OUTPUT HERE]` | `[PASTE REAL OUTPUT HERE]` | `[PASTE REAL OUTPUT HERE]` | `[PASTE REAL OUTPUT HERE]` |
-| **Sprint 3 Review & Demo** | `[PASTE REAL OUTPUT HERE]` | `[PASTE REAL OUTPUT HERE]` | `[PASTE REAL OUTPUT HERE]` | `[PASTE REAL OUTPUT HERE]` |
-| **Pre-Release / Rollback Baseline** | `v0.1.0` | `[PASTE REAL OUTPUT HERE]` | `[PASTE REAL OUTPUT HERE]` | Linked to `docs/rollback-evidence.md` |
-| **Final Production Release** | `v1.0.0` | `[PASTE REAL OUTPUT HERE]` | `[PASTE REAL OUTPUT HERE]` | Final tagged release after all acceptance criteria & DoD pass |
+The [v0.3.0 comparison](https://github.com/Ahmetb0/real-estate-backend/compare/b01514e...v0.3.0) shows one extra property change beyond the reviewed main commit. [PR 20](https://github.com/Ahmetb0/real-estate-backend/pull/20) was open at review time.
 
----
+### Outstanding release evidence
 
-## 5. Verification Checklist
+- **Independent setup.** The [setup guide](../SETUP.md) gives instructions. The [independent verification record](independent-setup-evidence.md) still lacks actual command output.
+- **Rollback.** The [rehearsal record](rollback-evidence.md) needs the observed health response and SQLite persistence check. A successful tag build alone cannot establish recovery.
+- **Acceptance and publication.** The [acceptance log](product/PRODUCT_ACCEPTANCE_LOG.md) contains no Product Owner decision yet. The [backend tags](https://github.com/Ahmetb0/real-estate-backend/tags) did not include v1.0.0 at review time.
 
-- [x] `tests/RealEstate.Tests/AppointmentConflictTests.cs` covers adjacent after (`11:00–12:00`), adjacent before (`09:00–10:00`), overlapping (`10:30–11:30`), cancelled slot, and invalid interval (`EndTime <= StartTime`) cases.
-- [x] GitHub Actions `Backend CI / build-and-test` verified both RED (`2658a16`) and GREEN (`386baee`) commits for `SCRUM-12`.
-- [x] PR `#1` approved by Batuhan Biçen and merged into `main`.
-- [ ] Real CI run URLs for updated `Build & Test` and `Package & Container Smoke Test` recorded.
-- [ ] Independent setup verification completed in `docs/independent-setup-evidence.md`.
-- [ ] Rollback rehearsal completed in `docs/rollback-evidence.md`.
-- [ ] Final release tag `v1.0.0` published and verified.
+## Final presentation guide
+
+Start with a property search and a signed-in booking. Use the two sequence diagrams to compare an adjacent request with an overlapping one. Show how cancellation releases the slot, then explain who can review a late request. Close with the Core coverage report and the release checks still awaiting evidence.

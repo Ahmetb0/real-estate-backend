@@ -26,9 +26,15 @@ Proje, bir web arayuzu ile ilan ve randevu is kurallarini sunan bir backend serv
 - React, tekrar kullanilabilir bilesenlerle responsive web arayuzu gelistirmeyi destekler.
 - Ayrik frontend ve backend yapisi ekipteki rol dagilimiyla uyumludur.
 
-## FastAPI Alternatifi
+## Sprint 4 uygulama durumu
 
-Python FastAPI, gelistirme hizi nedeniyle alternatif olarak degerlendirilebilir. Ancak bu gecis yalnizca ogretim elemaninin acik onayi, ekip karari ve mevcut kod/test/dokumantasyon gecis maliyetinin degerlendirilmesi sonrasinda yapilabilir.
+Ekip, başlangıçta değerlendirilen alternatif yerine C# ve ASP.NET Core 9 ile devam etti.
+API, SQLite verilerine EF Core üzerinden erişiyor. Backend testleri xUnit kullanıyor.
+Frontend, React ve TypeScript ile geliştiriliyor. Vite derlemeyi, Vitest testleri çalıştırıyor.
+
+[Backend proje dosyası](../../src/RealEstate.Api/RealEstate.Api.csproj) ve
+[frontend bağımlılıkları](https://github.com/Ahmetb0/real-estate-frontend/blob/ac31d60/package.json)
+bu teknoloji seçimini belgeliyor.
 
 ## Degisiklik Kosullari
 

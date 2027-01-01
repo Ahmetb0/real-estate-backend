@@ -16,7 +16,7 @@ Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin ha
 | Initial SRS | [`SRS.md`](SRS.md) | `SCRUM-5` stakeholder analizi, user/system requirements ve decision table | Ekip onayina hazir |
 | Product Backlog | [`PRODUCT_BACKLOG.md`](PRODUCT_BACKLOG.md) | User story, oncelik, tahmin ve kabul kriterlerinin tanimlanmasi | Hazir |
 | Team Roles | [`TEAM_ROLES.md`](TEAM_ROLES.md) | Rol, sorumluluk ve karar yetkilerinin aciklanmasi | Hazir |
-| Technology Decision | [`TECHNOLOGY_DECISION.md`](TECHNOLOGY_DECISION.md) | `.NET + React` karari ve FastAPI gecis kosullarinin kaydi | Hazir |
+| Technology Decision | [`TECHNOLOGY_DECISION.md`](TECHNOLOGY_DECISION.md) | `.NET 9 + React` kararı ve teknoloji değişikliği koşulları | Hazir |
 | Kickoff Record | [`meetings/2026-12-15_PROJECT_KICKOFF.md`](meetings/2026-12-15_PROJECT_KICKOFF.md) | Sunulan kapsam, kararlar ve ilk aksiyonlar | Katilimci onayi bekliyor |
 | Product Acceptance Log | [`PRODUCT_ACCEPTANCE_LOG.md`](PRODUCT_ACCEPTANCE_LOG.md) | Sprintlerde verilen Product Owner kabul kararlarinin izlenmesi | Kullanima hazir |
 | Sprint Review Template | [`SPRINT_REVIEW_TEMPLATE.md`](SPRINT_REVIEW_TEMPLATE.md) | Demo ve kabul kriteri kontrolunun standartlastirilmasi | Kullanima hazir |
