@@ -118,6 +118,39 @@ public sealed class AppointmentConcurrencyIntegrationTests : IDisposable
     }
 
     [Fact]
+    public async Task CreateAppointment_RejectsPastDate_AndRejectsInactiveListing()
+    {
+        using var customerClient = await TestSession.Login(_factory, "Customer");
+
+        var pastStart = DateTime.UtcNow.AddHours(-2);
+        var pastEnd = DateTime.UtcNow.AddHours(-1);
+
+        var pastResponse = await customerClient.PostAsJsonAsync(
+            "/api/appointments",
+            new CreateAppointmentRequest(PropertyListingId: 1, StartUtc: pastStart, EndUtc: pastEnd));
+        Assert.Equal(HttpStatusCode.BadRequest, pastResponse.StatusCode);
+        var pastBody = await pastResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains("future", pastBody.GetProperty("error").GetString(), StringComparison.OrdinalIgnoreCase);
+
+        // Deactivate property 2 and verify booking it is rejected with 409 Conflict.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<RealEstateDbContext>();
+            var property = await db.Properties.SingleAsync(p => p.Id == 2);
+            property.IsAvailable = false;
+            await db.SaveChangesAsync();
+        }
+
+        var (futureStart, futureEnd) = FutureSlot(daysAhead: 6, startHourUtc: 15);
+        var inactiveResponse = await customerClient.PostAsJsonAsync(
+            "/api/appointments",
+            new CreateAppointmentRequest(PropertyListingId: 2, StartUtc: futureStart, EndUtc: futureEnd));
+        Assert.Equal(HttpStatusCode.Conflict, inactiveResponse.StatusCode);
+        var inactiveBody = await inactiveResponse.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Contains("no longer available", inactiveBody.GetProperty("error").GetString(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task CreateAppointment_FiveConcurrentRequestsForSameSlot_AllowsExactlyOneAndRejectsFourWithConflict()
     {
         using var customerClient = await TestSession.Login(_factory, "Customer");

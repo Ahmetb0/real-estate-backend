@@ -33,15 +33,18 @@ public sealed class BookingService
     private readonly RealEstateDbContext _dbContext;
     private readonly BookingConcurrencyGate _concurrencyGate;
     private readonly IOverlapChecker _overlapChecker;
+    private readonly TimeProvider _timeProvider;
 
     public BookingService(
         RealEstateDbContext dbContext,
         BookingConcurrencyGate? concurrencyGate = null,
-        IOverlapChecker? overlapChecker = null)
+        IOverlapChecker? overlapChecker = null,
+        TimeProvider? timeProvider = null)
     {
         _dbContext = dbContext;
         _concurrencyGate = concurrencyGate ?? new BookingConcurrencyGate();
         _overlapChecker = overlapChecker ?? new OverlapChecker();
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     public async Task<IReadOnlyList<AppointmentResponse>> GetAppointmentsAsync(
@@ -191,6 +194,11 @@ public sealed class BookingService
             return new BookingResult(false, StatusCodes.Status400BadRequest, "EndUtc must be strictly after StartUtc.");
         }
 
+        if (startUtc <= _timeProvider.GetUtcNow().UtcDateTime)
+        {
+            return new BookingResult(false, StatusCodes.Status400BadRequest, "Appointment start time must be in the future.");
+        }
+
         var property = await _dbContext.Properties
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Id == request.PropertyListingId, cancellationToken);
@@ -198,6 +206,11 @@ public sealed class BookingService
         if (property is null)
         {
             return new BookingResult(false, StatusCodes.Status404NotFound, "Property listing not found.");
+        }
+
+        if (!property.IsAvailable)
+        {
+            return new BookingResult(false, StatusCodes.Status409Conflict, "This property listing is no longer available for viewing.");
         }
 
         await _concurrencyGate.WaitAsync(cancellationToken);

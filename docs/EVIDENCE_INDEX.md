@@ -8,7 +8,7 @@ This review covers backend [b01514e](https://github.com/Ahmetb0/real-estate-back
 | --- | --- |
 | Who built the product and why? | [Overview](../README.md), [team roles](product/TEAM_ROLES.md), [vision](product/PRODUCT_VISION.md), [product evidence](product/PO_EVIDENCE_INDEX.md) |
 | What can the customer do? | [Scope](product/MVP_SCOPE.md), [requirements](product/REQUIREMENTS.md), [SRS](product/SRS.md), [backlog](product/PRODUCT_BACKLOG.md) |
-| How does booking work? | [Use cases](uml/use-case.png), [normal sequence](uml/sequence-booking-normal.png), [conflict sequence](uml/sequence-booking-conflict.png) |
+| How does booking work? | [Use cases](uml/use-case.png), [normal sequence](uml/sequence-booking-normal.png), [conflict sequence](uml/sequence-booking-conflict.png), [class diagram](uml/class-diagram.png), [state diagram](uml/state-diagram.png) |
 | Which tools support delivery? | [Technology decision](product/TECHNOLOGY_DECISION.md), [toolchain](toolchain/toolchain.md), [integration diagram](toolchain/toolchain-integration.png) |
 | How does the team review changes? | [Definition of Done](DEFINITION_OF_DONE.md), [PR template](../.github/pull_request_template.md), [review example](https://github.com/Ahmetb0/real-estate-backend/pull/1) |
 
@@ -56,14 +56,15 @@ The [workflow](../.github/workflows/ci.yml) ran [Build & Test](https://github.co
 | [v0.1.1](https://github.com/Ahmetb0/real-estate-backend/tree/v0.1.1) | [b56cdc9](https://github.com/Ahmetb0/real-estate-backend/commit/b56cdc9) | [Passed](https://github.com/Ahmetb0/real-estate-backend/actions/runs/52513298195) |
 | [v0.2.0](https://github.com/Ahmetb0/real-estate-backend/tree/v0.2.0) | [b01514e](https://github.com/Ahmetb0/real-estate-backend/commit/b01514e) | [Passed](https://github.com/Ahmetb0/real-estate-backend/actions/runs/52721669781) |
 | [v0.3.0](https://github.com/Ahmetb0/real-estate-backend/tree/v0.3.0) | [dd51a95](https://github.com/Ahmetb0/real-estate-backend/commit/dd51a95) | [Passed](https://github.com/Ahmetb0/real-estate-backend/actions/runs/53001552000) |
+| [v1.0.0](https://github.com/Ahmetb0/real-estate-backend/tree/v1.0.0) | [e9d9550](https://github.com/Ahmetb0/real-estate-backend/commit/e9d9550) | Release baseline (PR #24) |
+| [v1.0.1](https://github.com/Ahmetb0/real-estate-backend/tree/v1.0.1) | [2f65730](https://github.com/Ahmetb0/real-estate-backend/commit/2f65730) | CORS & RBAC patch (PR #25) |
+| [v1.1.0](https://github.com/Ahmetb0/real-estate-backend/tree/v1.1.0) | [1e1c61c](https://github.com/Ahmetb0/real-estate-backend/commit/1e1c61c) | Admin/Agent property creation (PR #26) |
 
-The [v0.3.0 comparison](https://github.com/Ahmetb0/real-estate-backend/compare/b01514e...v0.3.0) shows one extra property change beyond the reviewed main commit. [PR 20](https://github.com/Ahmetb0/real-estate-backend/pull/20) was open at review time.
+### Release and verification evidence
 
-### Outstanding release evidence
-
-- **Independent setup (completed 2027-01-01).** The [independent verification record](independent-setup-evidence.md) contains the command output, issues and web UI acceptance results for backend `v1.1.0`.
-- **Rollback.** The [rehearsal record](rollback-evidence.md) needs the observed health response and SQLite persistence check. A successful tag build alone cannot establish recovery.
-- **Acceptance and publication.** The [acceptance log](product/PRODUCT_ACCEPTANCE_LOG.md) contains no Product Owner decision yet. The [backend tags](https://github.com/Ahmetb0/real-estate-backend/tags) did not include v1.0.0 at review time.
+- **Independent setup (completed 2027-01-01).** Both the [independent verification record](independent-setup-evidence.md) (Nisa Şanverdi, backend `v1.1.0`) and the [clean-slate acceptance record](independent_setup_acceptance_evidence_scrum_34.md) (`AT-01`–`AT-03`) are complete.
+- **Rollback (completed 2027-01-01).** The [rollback drill record](rollback_drill_evidence_scrum_33.md) documents the `v1.1.0-broken` → `v1.0.0` recovery, `/health` HTTP 200 verification, and SQLite persistence check.
+- **Acceptance and publication (updated 2027-01-01).** Product Owner acceptance decisions (`Kabul` for Sprint 1–4 and `Kosullu Kabul` for Post-S4) are recorded in [PRODUCT_ACCEPTANCE_LOG.md](product/PRODUCT_ACCEPTANCE_LOG.md), and releases `v1.0.0`, `v1.0.1`, and `v1.1.0` are tagged.
 
 ## Final presentation guide
 

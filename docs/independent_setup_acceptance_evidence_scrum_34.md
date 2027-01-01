@@ -133,10 +133,10 @@ AT-02 Conflict Status: 409 Conflict
 
 ### AT-03 — Cancellation, Slot Release (`DEF-03`) & Late-Cancel Policy (`REQ-12`)
 
-Verified standard cancellation (>24 hours), re-booking of the freed slot, and late cancellation (<24 hours).
+Verified standard cancellation (`>= 2 hours` before start), re-booking of the freed slot, and late cancellation (`< 2 hours` before start per `appsettings.json` threshold `02:00:00`).
 
 ```powershell
-# 1. Standard cancellation (>24h before start)
+# 1. Standard cancellation (>= 2h before start)
 AT-03 Cancel Status: 200
 {"id":4,"status":"CANCELLED"}
 
@@ -144,7 +144,7 @@ AT-03 Cancel Status: 200
 AT-03 Rebook Status: 201
 {"id":5,"propertyListingId":1,"agentId":1,"customerUserId":3,"startUtc":"2027-01-08T10:00:00.0000000Z","endUtc":"2027-01-08T11:00:00.0000000Z","status":"Pending","notes":"AT-02 first booking","createdAtUtc":"2027-01-01T13:03:59.9246489Z"}
 
-# 3. Late cancellation (<24h before start, 2 hours ahead)
+# 3. Late cancellation (< 2h before start)
 AT-03 Late Cancel Status: 202
 {"id":6,"status":"PENDING_LATE_CANCEL"}
 ```

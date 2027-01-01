@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RealEstate.Api.Persistence;
 using RealEstate.Api.Persistence.Entities;
 using RealEstate.Api.Services;
@@ -8,6 +8,14 @@ namespace RealEstate.Tests;
 
 public class AppointmentApiTests
 {
+    private sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => utcNow;
+    }
+
+    private static readonly TimeProvider DefaultClock =
+        new FixedTimeProvider(new DateTimeOffset(2026, 12, 30, 9, 0, 0, TimeSpan.Zero));
+
     private static async Task<(RealEstateDbContext Db, int PropertyId, int CustomerId)> CreateSeededDbAsync()
     {
         var options = new DbContextOptionsBuilder<RealEstateDbContext>()
@@ -73,7 +81,7 @@ public class AppointmentApiTests
     {
         var (db, propertyId, customerId) = await CreateSeededDbAsync();
         await using var _ = db;
-        var service = new BookingService(db);
+        var service = new BookingService(db, timeProvider: DefaultClock);
 
         var first = await service.CreateAppointmentAsync(
             new CreateAppointmentRequest(
@@ -101,7 +109,7 @@ public class AppointmentApiTests
     {
         var (db, propertyId, customerId) = await CreateSeededDbAsync();
         await using var _ = db;
-        var service = new BookingService(db);
+        var service = new BookingService(db, timeProvider: DefaultClock);
 
         var first = await service.CreateAppointmentAsync(
             new CreateAppointmentRequest(
@@ -127,7 +135,7 @@ public class AppointmentApiTests
     {
         var (db, propertyId, customerId) = await CreateSeededDbAsync();
         await using var _ = db;
-        var service = new BookingService(db);
+        var service = new BookingService(db, timeProvider: DefaultClock);
 
         var start = new DateTime(2026, 12, 31, 14, 0, 0, DateTimeKind.Utc);
         var end = new DateTime(2026, 12, 31, 15, 0, 0, DateTimeKind.Utc);
@@ -142,5 +150,46 @@ public class AppointmentApiTests
         var rebooked = await service.CreateAppointmentAsync(new CreateAppointmentRequest(propertyId, start, end), customerId);
         Assert.True(rebooked.IsSuccess);
         Assert.Equal(201, rebooked.StatusCode);
+    }
+
+    [Fact]
+    public async Task CreateAppointment_RejectsPastStartTime_WithBadRequest()
+    {
+        var (db, propertyId, customerId) = await CreateSeededDbAsync();
+        await using var _ = db;
+        var service = new BookingService(db, timeProvider: DefaultClock);
+
+        var pastStart = new DateTime(2026, 12, 30, 8, 0, 0, DateTimeKind.Utc);
+        var pastEnd = new DateTime(2026, 12, 30, 9, 0, 0, DateTimeKind.Utc);
+
+        var result = await service.CreateAppointmentAsync(
+            new CreateAppointmentRequest(propertyId, pastStart, pastEnd),
+            customerId);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(400, result.StatusCode);
+        Assert.Contains("future", result.Error, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task CreateAppointment_RejectsInactivePropertyListing_WithConflict()
+    {
+        var (db, propertyId, customerId) = await CreateSeededDbAsync();
+        await using var _ = db;
+        var property = await db.Properties.FindAsync(propertyId);
+        property!.IsAvailable = false;
+        await db.SaveChangesAsync();
+
+        var service = new BookingService(db, timeProvider: DefaultClock);
+        var start = new DateTime(2026, 12, 31, 14, 0, 0, DateTimeKind.Utc);
+        var end = new DateTime(2026, 12, 31, 15, 0, 0, DateTimeKind.Utc);
+
+        var result = await service.CreateAppointmentAsync(
+            new CreateAppointmentRequest(propertyId, start, end),
+            customerId);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(409, result.StatusCode);
+        Assert.Contains("no longer available", result.Error, StringComparison.OrdinalIgnoreCase);
     }
 }

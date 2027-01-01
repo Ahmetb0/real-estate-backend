@@ -21,6 +21,6 @@
 ---
 
 ## Key Planning Decisions & Outcomes
-1. **Quality Gate:** Final release tag (`v1.0.0`) verified with zero open `Critical/High` defects in `DEFECT_LOG.md` and `86%` core line coverage (`>=80%` target exceeded).
-2. **Rollback Drill:** Ahmet verified container downgrade (`v1.1.0-broken` -> `v1.0.0`) with `/health` endpoint verification and documented evidence in `docs/README_SETUP_AND_ROLLBACK.md`.
+1. **Quality Gate:** Final release tag (`v1.0.0`) verified with zero open `Critical/High` defects in `DEFECT_LOG.md` and `100%` `RealEstate.Core` line/branch coverage (`>=80%` target exceeded).
+2. **Rollback Drill:** Ahmet verified container downgrade (`v1.1.0-broken` -> `v1.0.0`) with `/health` endpoint verification and documented evidence in `docs/rollback_drill_evidence_scrum_33.md`.
 3. **Final Submission Package:** Gamze and Elif compiled all Jira board captures, RTM links, and acceptance logs into `docs/EVIDENCE_INDEX.md`.

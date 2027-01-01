@@ -186,25 +186,30 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every `push` and `pull_reque
 - **Prefer backward-compatible (additive) schema changes:** Adding nullable columns or new tables allows an older application release to continue reading existing tables safely if a rollback is needed.
 - **Handling breaking schema changes on rollback:** Because SQLite `EnsureCreated` does not downgrade an altered schema, rolling back past a breaking schema change requires restoring the pre-upgrade `.db` backup file (or resetting the volume with `docker compose down -v` in non-production/synthetic environments) before starting the older image.
 
-## SCRUM-19 access and cancellation
+## 9. Access Control, Demo Accounts & Cancellation Rules
 
 Use the token from `POST /api/auth/login` as `Authorization: Bearer <token>`.
-Sessions expire after one hour or on API restart. Registration creates customers only.
-The synthetic accounts have placeholder hashes. For a real agent, an administrator
-must verify the account, grant the Agent role and link the correct Agents.UserId
-to Users.Id. Existing Sprint 2 databases gain nullable columns on startup.
-Existing assignments need explicit account links. Agent IDs and account IDs are independent.
+Sessions expire after one hour or on API restart. Public registration (`POST /api/auth/register`) always assigns the `Customer` role.
 
-- Visitors can read available listings at `GET /api/listings` with city and maxPrice filters.
-- All operations under `/api/properties` require an Agent session.
-- The booking customer or assigned active agent can call `POST /api/appointments/{id}/cancel`.
-  At least two hours before the start this returns 200 and CANCELLED.
-  Inside two hours it returns 202 and PENDING_LATE_CANCEL. The slot stays reserved.
-  A missing reviewer, a started appointment or an invalid transition returns 409.
-- The assigned agent reads `GET /api/appointments/late-cancellations` and sends
+Default demo accounts seeded idempotently on startup:
+- **Admin:** `admin@gmail.com` / `12345678` (full property and appointment management)
+- **Agent:** `alex.agent@example.test` / `12345678` (linked to Agent 1; manages own properties and assigned appointments)
+- **Customer:** Register a new account via `POST /api/auth/register` (synthetic placeholder `jordan.customer@example.test` is non-login test seed data)
+
+Key endpoint rules:
+- Visitors can read active listings at `GET /api/listings` with `city`, `minPrice`, `maxPrice`, and `listingType` (`Sale`/`Rent`) filters.
+- All operations under `/api/properties` require an authenticated `Agent` or `Admin` session. `Agent` callers are scoped to their own listings (`403 Forbidden` on another agent's listings); `Admin` can manage all listings.
+- `GET /api/appointments` requires authentication and is role-scoped (`Customer`: own bookings, `Agent`: assigned bookings, `Admin`: all bookings).
+- `POST /api/appointments` requires authentication, rejects past start times (`400 Bad Request`), rejects inactive listings (`409 Conflict`), and serializes overlap checks via `BookingConcurrencyGate` (`409 Conflict` on overlaps).
+- `POST /api/appointments/{id}/confirm` and `/complete` require an assigned `Agent` or `Admin` (`403 Forbidden` for `Customer` or unassigned `Agent`).
+- The booking `Customer`, assigned active `Agent`, or `Admin` can call `POST /api/appointments/{id}/cancel`.
+  At least two hours before the start this returns `200 OK` and `CANCELLED` (releasing the slot for rebooking).
+  Inside two hours it returns `202 Accepted` and `PENDING_LATE_CANCEL` (the slot stays reserved).
+  A missing reviewer, a started appointment, or an invalid transition returns `409 Conflict`.
+- The assigned `Agent` or `Admin` reads `GET /api/appointments/late-cancellations` and sends
   `POST /api/appointments/late-cancellations/{id}/approve` or
   `POST /api/appointments/late-cancellations/{id}/reject`. Approval cancels the
-  appointment. Rejection restores PENDING or CONFIRMED.
+  appointment; rejection restores `PENDING` or `CONFIRMED`.
 
 Run `dotnet test RealEstate.sln --collect:"XPlat Code Coverage"` to exercise
-the workflow with isolated SQLite databases and test-only credentials.
+the full suite with isolated SQLite databases and test-only credentials.

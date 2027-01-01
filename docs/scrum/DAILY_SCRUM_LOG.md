@@ -9,7 +9,7 @@
 ## Sprint 1 — Core MVP & Infrastructure (`2 Kas – 16 Kas 2026`)
 
 ### 2026-11-04 (Wednesday)
-- **Gamze (PO):** Completed stakeholder interview notes (`Aegean Prime Realty`) and drafted initial User & System Requirements in `docs/SRS.md` (`SCRUM-5`).
+- **Gamze (PO):** Completed stakeholder interview notes (`Aegean Prime Realty`) and drafted initial User & System Requirements in `docs/product/SRS.md` (`SCRUM-5`).
 - **Elif (SM):** Initialized Jira Scrum board (`SCRUM-6`), configured DoD, and started TDD unit tests for adjacent time-slot rules (`SCRUM-12`).
 - **Ahmet (DevOps):** Created GitHub repository, configured `main` branch protection, and set up initial `.github/workflows/ci.yml` (`SCRUM-7`).
 - **Batu & Furuk (Backend):** Drafted UML Class and Appointment State Machine diagrams (`SCRUM-8`) and started property CRUD models (`SCRUM-10`).
@@ -59,7 +59,7 @@
 ## Sprint 4 — Testing & Deployment (`14 Ara – 28 Ara 2026` — Completed)
 
 ### 2026-12-16 (Wednesday)
-- **Elif (SM):** Completed comprehensive unit and boundary test suite verification (`SCRUM-31` — Done); line coverage confirmed at `86%`.
+- **Elif (SM):** Completed comprehensive unit and boundary test suite verification (`SCRUM-31` — Done); `RealEstate.Core` line and branch coverage confirmed at `100%`.
 - **Batu (Backend):** Completed API integration and 5-thread concurrent booking stress tests (`SCRUM-32` — Done).
 - **Ahmet (DevOps):** Merged defect fixes (`DEF-03`, `DEF-04`) and verified Docker release rollback (`v1.1.0-broken` -> `v1.0.0`) (`SCRUM-33` — Done).
 - **Blockers:** None.
