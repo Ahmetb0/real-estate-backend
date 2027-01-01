@@ -30,6 +30,10 @@ public static class DatabaseInitializer
                     "SELECT 1 AS Value FROM pragma_table_info('Viewings') WHERE name = 'StatusBeforeLateCancel'").AnyAsync(cancellationToken))
                 await dbContext.Database.ExecuteSqlRawAsync(
                     "ALTER TABLE Viewings ADD COLUMN StatusBeforeLateCancel TEXT", cancellationToken);
+            if (!await dbContext.Database.SqlQueryRaw<int>(
+                    "SELECT 1 AS Value FROM pragma_table_info('Properties') WHERE name = 'ImageUrl'").AnyAsync(cancellationToken))
+                await dbContext.Database.ExecuteSqlRawAsync(
+                    "ALTER TABLE Properties ADD COLUMN ImageUrl TEXT", cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }
 
@@ -104,6 +108,7 @@ public static class DatabaseInitializer
                 City = "Izmir",
                 Address = "101 Sample Promenade Rd, Alsancak, Izmir",
                 ListingType = "Rent",
+                ImageUrl = "https://picsum.photos/seed/prop-1/800/500",
                 Price = 1850m,
                 Currency = "USD",
                 Bedrooms = 2,
@@ -119,6 +124,7 @@ public static class DatabaseInitializer
                 City = "Izmir",
                 Address = "245 Demo Coast Ave, Karsiyaka, Izmir",
                 ListingType = "Sale",
+                ImageUrl = "https://picsum.photos/seed/prop-2/800/500",
                 Price = 240000m,
                 Currency = "USD",
                 Bedrooms = 3,
@@ -134,6 +140,7 @@ public static class DatabaseInitializer
                 City = "Istanbul",
                 Address = "18 Synthetic Market St, Kadikoy, Istanbul",
                 ListingType = "Rent",
+                ImageUrl = "https://picsum.photos/seed/prop-3/800/500",
                 Price = 1450m,
                 Currency = "USD",
                 Bedrooms = 1,
@@ -149,6 +156,7 @@ public static class DatabaseInitializer
                 City = "Istanbul",
                 Address = "88 Mock Hill Blvd, Besiktas, Istanbul",
                 ListingType = "Sale",
+                ImageUrl = "https://picsum.photos/seed/prop-4/800/500",
                 Price = 520000m,
                 Currency = "USD",
                 Bedrooms = 4,
@@ -164,6 +172,7 @@ public static class DatabaseInitializer
                 City = "Ankara",
                 Address = "42 Example Park Ln, Cankaya, Ankara",
                 ListingType = "Sale",
+                ImageUrl = "https://picsum.photos/seed/prop-5/800/500",
                 Price = 310000m,
                 Currency = "USD",
                 Bedrooms = 3,
@@ -179,6 +188,7 @@ public static class DatabaseInitializer
                 City = "Ankara",
                 Address = "73 Placeholder Forest Rd, Oran, Ankara",
                 ListingType = "Rent",
+                ImageUrl = "https://picsum.photos/seed/prop-6/800/500",
                 Price = 1200m,
                 Currency = "USD",
                 Bedrooms = 2,

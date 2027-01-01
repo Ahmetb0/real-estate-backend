@@ -10,15 +10,27 @@ public static class PropertyEndpoints
 {
     public static RouteGroupBuilder MapPropertyEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/listings", (string? city, decimal? maxPrice, RealEstateDbContext db, CancellationToken ct)
-            => GetPropertiesAsync(city, maxPrice, db, ct, availableOnly: true));
+        app.MapGet("/api/listings", (
+            string? city,
+            decimal? minPrice,
+            decimal? maxPrice,
+            string? listingType,
+            RealEstateDbContext db,
+            CancellationToken ct)
+            => GetPropertiesAsync(city, minPrice, maxPrice, listingType, db, ct, availableOnly: true));
 
         var group = app.MapGroup("/api/properties")
             .WithTags("Properties")
             .RequireAuthorization(RealEstateAuthorization.ManageProperties);
 
-        group.MapGet("/", (string? city, decimal? maxPrice, RealEstateDbContext db, CancellationToken ct)
-            => GetPropertiesAsync(city, maxPrice, db, ct, availableOnly: false))
+        group.MapGet("/", (
+            string? city,
+            decimal? minPrice,
+            decimal? maxPrice,
+            string? listingType,
+            RealEstateDbContext db,
+            CancellationToken ct)
+            => GetPropertiesAsync(city, minPrice, maxPrice, listingType, db, ct, availableOnly: false))
             .WithName("GetProperties");
 
         group.MapGet("/{id:int}", GetPropertyByIdAsync)
@@ -38,15 +50,21 @@ public static class PropertyEndpoints
 
     private static async Task<IResult> GetPropertiesAsync(
         string? city,
+        decimal? minPrice,
         decimal? maxPrice,
+        string? listingType,
         RealEstateDbContext dbContext,
-        CancellationToken cancellationToken, bool availableOnly)
+        CancellationToken cancellationToken,
+        bool availableOnly)
     {
         var query = dbContext.Properties
             .AsNoTracking()
             .AsQueryable();
 
-        if (availableOnly) query = query.Where(p => p.IsAvailable);
+        if (availableOnly)
+        {
+            query = query.Where(p => p.IsAvailable);
+        }
 
         if (!string.IsNullOrWhiteSpace(city))
         {
@@ -54,9 +72,20 @@ public static class PropertyEndpoints
             query = query.Where(p => p.City.ToLower().Contains(normalizedCity));
         }
 
+        if (minPrice.HasValue)
+        {
+            query = query.Where(p => p.Price >= minPrice.Value);
+        }
+
         if (maxPrice.HasValue)
         {
             query = query.Where(p => p.Price <= maxPrice.Value);
+        }
+
+        if (!string.IsNullOrWhiteSpace(listingType))
+        {
+            var normalizedListingType = listingType.Trim().ToLowerInvariant();
+            query = query.Where(p => p.ListingType.ToLower() == normalizedListingType);
         }
 
         var properties = await query
@@ -68,6 +97,7 @@ public static class PropertyEndpoints
                 p.City,
                 p.Address,
                 p.ListingType,
+                p.ImageUrl,
                 p.Price,
                 p.Currency,
                 p.Bedrooms,
@@ -96,6 +126,7 @@ public static class PropertyEndpoints
                 p.City,
                 p.Address,
                 p.ListingType,
+                p.ImageUrl,
                 p.Price,
                 p.Currency,
                 p.Bedrooms,
@@ -114,9 +145,11 @@ public static class PropertyEndpoints
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
-        var (errors, agent) = await ValidatePropertyInputAsync(
+        var (errors, agent, normalizedListingType, normalizedImageUrl) = await ValidatePropertyInputAsync(
             request.Title,
             request.City,
+            request.ListingType,
+            request.ImageUrl,
             request.Price,
             request.AgentId,
             request.Bedrooms,
@@ -135,7 +168,8 @@ public static class PropertyEndpoints
             Description = (request.Description ?? string.Empty).Trim(),
             City = request.City.Trim(),
             Address = (request.Address ?? string.Empty).Trim(),
-            ListingType = string.IsNullOrWhiteSpace(request.ListingType) ? "Sale" : request.ListingType.Trim(),
+            ListingType = normalizedListingType,
+            ImageUrl = normalizedImageUrl,
             Price = request.Price,
             Currency = string.IsNullOrWhiteSpace(request.Currency) ? "USD" : request.Currency.Trim().ToUpperInvariant(),
             Bedrooms = request.Bedrooms,
@@ -166,9 +200,11 @@ public static class PropertyEndpoints
             return Results.NotFound();
         }
 
-        var (errors, agent) = await ValidatePropertyInputAsync(
+        var (errors, agent, normalizedListingType, normalizedImageUrl) = await ValidatePropertyInputAsync(
             request.Title,
             request.City,
+            request.ListingType,
+            request.ImageUrl,
             request.Price,
             request.AgentId,
             request.Bedrooms,
@@ -185,7 +221,8 @@ public static class PropertyEndpoints
         property.Description = (request.Description ?? string.Empty).Trim();
         property.City = request.City.Trim();
         property.Address = (request.Address ?? string.Empty).Trim();
-        property.ListingType = string.IsNullOrWhiteSpace(request.ListingType) ? property.ListingType : request.ListingType.Trim();
+        property.ListingType = normalizedListingType;
+        property.ImageUrl = normalizedImageUrl;
         property.Price = request.Price;
         property.Currency = string.IsNullOrWhiteSpace(request.Currency) ? property.Currency : request.Currency.Trim().ToUpperInvariant();
         property.Bedrooms = request.Bedrooms;
@@ -218,9 +255,11 @@ public static class PropertyEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<(Dictionary<string, string[]> Errors, Agent? Agent)> ValidatePropertyInputAsync(
+    private static async Task<(Dictionary<string, string[]> Errors, Agent? Agent, string NormalizedListingType, string? NormalizedImageUrl)> ValidatePropertyInputAsync(
         string? title,
         string? city,
+        string? listingType,
+        string? imageUrl,
         decimal price,
         int agentId,
         int bedrooms,
@@ -246,6 +285,43 @@ public static class PropertyEndpoints
         else if (city.Trim().Length > 100)
         {
             errors["city"] = ["City must not exceed 100 characters."];
+        }
+
+        var normalizedListingType = "Sale";
+        if (!string.IsNullOrWhiteSpace(listingType))
+        {
+            var trimmedListingType = listingType.Trim();
+            if (trimmedListingType.Equals("Sale", StringComparison.OrdinalIgnoreCase))
+            {
+                normalizedListingType = "Sale";
+            }
+            else if (trimmedListingType.Equals("Rent", StringComparison.OrdinalIgnoreCase))
+            {
+                normalizedListingType = "Rent";
+            }
+            else
+            {
+                errors["listingType"] = ["ListingType must be either 'Sale' or 'Rent'."];
+            }
+        }
+
+        string? normalizedImageUrl = null;
+        if (!string.IsNullOrWhiteSpace(imageUrl))
+        {
+            var trimmedImageUrl = imageUrl.Trim();
+            if (trimmedImageUrl.Length > 500)
+            {
+                errors["imageUrl"] = ["ImageUrl must not exceed 500 characters."];
+            }
+            else if (!Uri.TryCreate(trimmedImageUrl, UriKind.Absolute, out var uri) ||
+                     (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+            {
+                errors["imageUrl"] = ["ImageUrl must be a valid absolute http or https URL."];
+            }
+            else
+            {
+                normalizedImageUrl = trimmedImageUrl;
+            }
         }
 
         if (price <= 0)
@@ -280,7 +356,7 @@ public static class PropertyEndpoints
             }
         }
 
-        return (errors, agent);
+        return (errors, agent, normalizedListingType, normalizedImageUrl);
     }
 
     private static PropertyResponse ToResponse(PropertyListing property, string agentName) =>
@@ -291,6 +367,7 @@ public static class PropertyEndpoints
             property.City,
             property.Address,
             property.ListingType,
+            property.ImageUrl,
             property.Price,
             property.Currency,
             property.Bedrooms,

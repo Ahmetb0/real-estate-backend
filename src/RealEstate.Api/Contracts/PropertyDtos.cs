@@ -7,6 +7,7 @@ public sealed record PropertyResponse(
     string City,
     string Address,
     string ListingType,
+    string? ImageUrl,
     decimal Price,
     string Currency,
     int Bedrooms,
@@ -25,7 +26,8 @@ public sealed class CreatePropertyRequest
     public decimal Price { get; init; }
     public int AgentId { get; init; }
     public bool IsAvailable { get; init; } = true;
-    public string ListingType { get; init; } = "Sale";
+    public string? ListingType { get; init; } = "Sale";
+    public string? ImageUrl { get; init; }
     public string Currency { get; init; } = "USD";
     public int Bedrooms { get; init; }
     public int AreaSqm { get; init; }
@@ -40,7 +42,8 @@ public sealed class UpdatePropertyRequest
     public decimal Price { get; init; }
     public int AgentId { get; init; }
     public bool IsAvailable { get; init; } = true;
-    public string ListingType { get; init; } = "Sale";
+    public string? ListingType { get; init; } = "Sale";
+    public string? ImageUrl { get; init; }
     public string Currency { get; init; } = "USD";
     public int Bedrooms { get; init; }
     public int AreaSqm { get; init; }
