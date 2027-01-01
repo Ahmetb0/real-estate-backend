@@ -11,17 +11,34 @@ var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=data/realestate.db";
 
-var allowedOrigins = builder.Configuration
+string[] defaultAllowedOrigins =
+[
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000"
+];
+
+var configuredOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>();
 
-if (allowedOrigins is null || allowedOrigins.Length == 0)
+if (configuredOrigins is null || configuredOrigins.Length == 0)
 {
     var rawOrigins = builder.Configuration["Cors:AllowedOrigins"];
-    allowedOrigins = !string.IsNullOrWhiteSpace(rawOrigins)
+    configuredOrigins = !string.IsNullOrWhiteSpace(rawOrigins)
         ? rawOrigins.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-        : ["http://localhost:5173"];
+        : [];
 }
+
+var allowedOrigins = defaultAllowedOrigins
+    .Concat(configuredOrigins
+        .Where(origin => !string.IsNullOrWhiteSpace(origin))
+        .Select(origin => origin.Trim().TrimEnd('/')))
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .ToArray();
 
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<RealEstate.Api.Services.BookingConcurrencyGate>();
@@ -35,7 +52,8 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(allowedOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod();
+            .AllowAnyMethod()
+            .AllowCredentials();
     });
 });
 

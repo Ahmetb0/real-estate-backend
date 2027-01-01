@@ -68,7 +68,8 @@ public sealed class HealthEndpointTests : IDisposable
 
         await DatabaseInitializer.InitializeAsync(dbContext, NullLogger.Instance);
 
-        Assert.Equal(2, await dbContext.Users.CountAsync());
+        Assert.Equal(3, await dbContext.Users.CountAsync());
+        Assert.Contains(await dbContext.Users.ToListAsync(), u => u.Email == "admin@gmail.com" && u.Role == "Admin");
         Assert.Equal(2, await dbContext.Agents.CountAsync());
         Assert.Equal(6, await dbContext.Properties.CountAsync());
         Assert.Equal(3, await dbContext.Viewings.CountAsync());

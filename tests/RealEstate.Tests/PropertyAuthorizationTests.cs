@@ -11,9 +11,11 @@ public class PropertyAuthorizationTests
     [Theory]
     [InlineData("Agent", true, true)]
     [InlineData("Agent", false, false)]
+    [InlineData("Admin", true, true)]
+    [InlineData("Admin", false, false)]
     [InlineData("Client", true, false)]
-    [InlineData("Admin", true, false)]
-    public async Task ManageProperties_RequiresAuthenticatedAgent(string role, bool authenticated, bool allowed)
+    [InlineData("Customer", true, false)]
+    public async Task ManageProperties_RequiresAuthenticatedAgentOrAdmin(string role, bool authenticated, bool allowed)
     {
         var services = new ServiceCollection();
         services.AddLogging();

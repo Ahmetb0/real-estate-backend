@@ -79,6 +79,48 @@ public sealed class CorsTests : IDisposable
         Assert.Contains(customOrigin, values);
     }
 
+    [Fact]
+    public async Task GetListings_WithFrontendOrigin_InProductionEnvironment_ReturnsOkAndCorsHeaders()
+    {
+        const string origin = "http://localhost:5173";
+        var factory = CreateFactory(builder => builder.UseEnvironment("Production"));
+        using var client = factory.CreateClient();
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/listings");
+        request.Headers.Add("Origin", origin);
+
+        var response = await client.SendAsync(request);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.TryGetValues("Access-Control-Allow-Origin", out var allowOriginValues));
+        Assert.Contains(origin, allowOriginValues);
+        Assert.True(response.Headers.TryGetValues("Access-Control-Allow-Credentials", out var allowCredentialsValues));
+        Assert.Contains("true", allowCredentialsValues);
+    }
+
+    [Fact]
+    public async Task PreflightOptions_Appointments_WithFrontendOrigin_ReturnsNoContentAndCorsHeaders()
+    {
+        const string origin = "http://localhost:5173";
+        var factory = CreateFactory(builder => builder.UseEnvironment("Production"));
+        using var client = factory.CreateClient();
+
+        using var request = new HttpRequestMessage(HttpMethod.Options, "/api/appointments");
+        request.Headers.Add("Origin", origin);
+        request.Headers.Add("Access-Control-Request-Method", "POST");
+        request.Headers.Add("Access-Control-Request-Headers", "authorization,content-type");
+
+        var response = await client.SendAsync(request);
+
+        Assert.True(
+            response.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.OK,
+            $"Expected 204 NoContent or 200 OK for CORS preflight, but received {(int)response.StatusCode} ({response.StatusCode}).");
+        Assert.True(response.Headers.TryGetValues("Access-Control-Allow-Origin", out var allowOriginValues));
+        Assert.Contains(origin, allowOriginValues);
+        Assert.True(response.Headers.TryGetValues("Access-Control-Allow-Credentials", out var allowCredentialsValues));
+        Assert.Contains("true", allowCredentialsValues);
+    }
+
     public void Dispose()
     {
         foreach (var factory in _factories)
