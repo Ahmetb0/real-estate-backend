@@ -8,7 +8,7 @@ This review covers backend [b01514e](https://github.com/Ahmetb0/real-estate-back
 | --- | --- |
 | Who built the product and why? | [Overview](../README.md), [team roles](product/TEAM_ROLES.md), [vision](product/PRODUCT_VISION.md), [product evidence](product/PO_EVIDENCE_INDEX.md) |
 | What can the customer do? | [Scope](product/MVP_SCOPE.md), [requirements](product/REQUIREMENTS.md), [SRS](product/SRS.md), [backlog](product/PRODUCT_BACKLOG.md) |
-| How does booking work? | [Use cases](uml/use-case.png), [normal sequence](uml/sequence-booking-normal.png), [conflict sequence](uml/sequence-booking-conflict.png) |
+| How does booking work? | [Use cases](uml/use-case.png), [normal sequence](uml/sequence-booking-normal.png), [conflict sequence](uml/sequence-booking-conflict.png), [class diagram](uml/class-diagram.png), [state diagram](uml/state-diagram.png) |
 | Which tools support delivery? | [Technology decision](product/TECHNOLOGY_DECISION.md), [toolchain](toolchain/toolchain.md), [integration diagram](toolchain/toolchain-integration.png) |
 | How does the team review changes? | [Definition of Done](DEFINITION_OF_DONE.md), [PR template](../.github/pull_request_template.md), [review example](https://github.com/Ahmetb0/real-estate-backend/pull/1) |
 
