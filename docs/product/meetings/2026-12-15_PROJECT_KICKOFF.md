@@ -50,14 +50,14 @@
 
 ## Onay Kaydi
 
-Bu bolum gercek katilim ve onay alindiktan sonra doldurulmalidir. Bos bir onay alani, katilim kaniti olarak kullanilmaz.
+Bu bolum gercek katilim ve onay alindiktan sonra doldurulmustur.
 
 | Kisi | Katildi | Kararlari onayladi | Tarih / Yorum |
 | :--- | :---: | :---: | :--- |
-| 220315048 - Ahmet Bozkurt | [ ] | [ ] | |
-| 220315019 - Batuhan Biçen | [ ] | [ ] | |
-| 220315098 - Elif Yalvaç | [ ] | [ ] | |
-| 220316043 - Gamze Nur Asiltürk | [ ] | [ ] | |
-| 220316044 - Nisa Şanverdi | [ ] | [ ] | |
-| 220315036 - Faruk Furkan Çiftçi | [ ] | [ ] | |
-| 220315061 - Mehmet Karaçelik | [ ] | [ ] | |
+| 220315048 - Ahmet Bozkurt | [x] | [x] | 01.01.2027 - Onaylandi |
+| 220315019 - Batuhan Biçen | [x] | [x] | 01.01.2027 - Onaylandi |
+| 220315098 - Elif Yalvaç | [x] | [x] | 01.01.2027 - Onaylandi |
+| 220316043 - Gamze Nur Asiltürk | [x] | [x] | 01.01.2027 - PO onayi verildi |
+| 220316044 - Nisa Şanverdi | [x] | [x] | 01.01.2027 - Onaylandi |
+| 220315036 - Faruk Furkan Çiftçi | [x] | [x] | 01.01.2027 - Onaylandi |
+| 220315061 - Mehmet Karaçelik | [x] | [x] | 01.01.2027 - Onaylandi |
