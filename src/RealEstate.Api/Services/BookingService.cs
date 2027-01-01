@@ -62,6 +62,122 @@ public sealed class BookingService
         return items.Select(ToResponse).ToList();
     }
 
+    public async Task<IReadOnlyList<AppointmentResponse>> GetAppointmentsForUserAsync(
+        int requesterUserId,
+        string requesterRole,
+        int? propertyListingId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _dbContext.Viewings.AsNoTracking().AsQueryable();
+
+        if (propertyListingId.HasValue)
+        {
+            query = query.Where(v => v.PropertyListingId == propertyListingId.Value);
+        }
+
+        if (string.Equals(requesterRole, "Admin", StringComparison.OrdinalIgnoreCase))
+        {
+            // Admins can inspect all appointments across the platform.
+        }
+        else if (string.Equals(requesterRole, "Agent", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(v => v.Agent != null && v.Agent.UserId == requesterUserId);
+        }
+        else if (string.Equals(requesterRole, "Customer", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(requesterRole, "Client", StringComparison.OrdinalIgnoreCase))
+        {
+            query = query.Where(v => v.CustomerUserId == requesterUserId);
+        }
+        else
+        {
+            return Array.Empty<AppointmentResponse>();
+        }
+
+        var items = await query
+            .OrderBy(v => v.StartUtc)
+            .ToListAsync(cancellationToken);
+
+        return items.Select(ToResponse).ToList();
+    }
+
+    public async Task<BookingResult> ConfirmAppointmentAsync(
+        int appointmentId,
+        int requesterUserId,
+        bool isAdmin,
+        CancellationToken cancellationToken = default)
+    {
+        var appointment = await _dbContext.Viewings
+            .Include(v => v.Agent)
+            .SingleOrDefaultAsync(v => v.Id == appointmentId, cancellationToken);
+
+        if (appointment is null)
+        {
+            return new BookingResult(false, StatusCodes.Status404NotFound, "Appointment not found.");
+        }
+
+        if (!isAdmin && (appointment.Agent is not { IsActive: true, UserId: int assignedUid } || assignedUid != requesterUserId))
+        {
+            return new BookingResult(false, StatusCodes.Status403Forbidden, "Only the assigned agent or an admin can confirm this appointment.");
+        }
+
+        if (appointment.Status != AppointmentStatus.Pending)
+        {
+            return new BookingResult(false, StatusCodes.Status409Conflict, "Only pending appointments can be confirmed.");
+        }
+
+        appointment.Status = AppointmentStatus.Confirmed;
+
+        try
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return new BookingResult(false, StatusCodes.Status409Conflict, "Appointment state changed concurrently.");
+        }
+
+        return new BookingResult(true, StatusCodes.Status200OK, Appointment: ToResponse(appointment));
+    }
+
+    public async Task<BookingResult> CompleteAppointmentAsync(
+        int appointmentId,
+        int requesterUserId,
+        bool isAdmin,
+        CancellationToken cancellationToken = default)
+    {
+        var appointment = await _dbContext.Viewings
+            .Include(v => v.Agent)
+            .SingleOrDefaultAsync(v => v.Id == appointmentId, cancellationToken);
+
+        if (appointment is null)
+        {
+            return new BookingResult(false, StatusCodes.Status404NotFound, "Appointment not found.");
+        }
+
+        if (!isAdmin && (appointment.Agent is not { IsActive: true, UserId: int assignedUid } || assignedUid != requesterUserId))
+        {
+            return new BookingResult(false, StatusCodes.Status403Forbidden, "Only the assigned agent or an admin can complete this appointment.");
+        }
+
+        if (appointment.Status != AppointmentStatus.Confirmed)
+        {
+            return new BookingResult(false, StatusCodes.Status409Conflict, "Only confirmed appointments can be completed.");
+        }
+
+        appointment.Status = AppointmentStatus.Completed;
+
+        try
+        {
+            await _dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return new BookingResult(false, StatusCodes.Status409Conflict, "Appointment state changed concurrently.");
+        }
+
+        return new BookingResult(true, StatusCodes.Status200OK, Appointment: ToResponse(appointment));
+    }
+
     public async Task<BookingResult> CreateAppointmentAsync(
         CreateAppointmentRequest request,
         int customerUserId,

@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using RealEstate.Api.Persistence.Entities;
+using RealEstate.Api.Services;
 
 namespace RealEstate.Api.Persistence;
 
@@ -45,6 +46,7 @@ public static class DatabaseInitializer
 
         if (hasExistingData)
         {
+            await EnsureAdminUserAsync(dbContext, logger, cancellationToken);
             logger.LogInformation("Database already initialized; skipping synthetic seed data.");
             return;
         }
@@ -242,12 +244,41 @@ public static class DatabaseInitializer
         dbContext.Viewings.AddRange(viewings);
         await dbContext.SaveChangesAsync(cancellationToken);
 
+        await EnsureAdminUserAsync(dbContext, logger, cancellationToken);
+
         logger.LogInformation(
             "Seeded synthetic database records: {UserCount} users, {AgentCount} agents, {PropertyCount} properties, {ViewingCount} viewings.",
-            users.Count,
+            await dbContext.Users.CountAsync(cancellationToken),
             agents.Count,
             properties.Count,
             viewings.Count);
+    }
+
+    private static async Task EnsureAdminUserAsync(
+        RealEstateDbContext dbContext,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        const string adminEmail = "admin@gmail.com";
+
+        if (await dbContext.Users.AnyAsync(u => u.Email == adminEmail, cancellationToken))
+        {
+            return;
+        }
+
+        var adminUser = new User
+        {
+            FullName = "System Admin",
+            Email = adminEmail,
+            Role = "Admin",
+            CreatedAtUtc = new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc)
+        };
+        adminUser.PasswordHash = PasswordHasher.Hash(adminUser, "12345678");
+
+        dbContext.Users.Add(adminUser);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        logger.LogInformation("Seeded default Admin account ({AdminEmail}).", adminEmail);
     }
 
     private static void EnsureDatabaseDirectoryExists(string? connectionString)

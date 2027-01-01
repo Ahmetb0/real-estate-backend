@@ -21,6 +21,12 @@ public sealed class AppointmentCancellationAccess(AppointmentCancellationPolicy 
             return CancellationDecision.Forbidden;
         }
 
+        if (identity.HasClaim(identity.RoleClaimType, "Admin"))
+        {
+            return policy.Decide(userId, CancellationRequesterRole.Admin,
+                bookingClientUserId, assignedAgentUserId, startTime);
+        }
+
         if ((identity.HasClaim(identity.RoleClaimType, "Client") ||
              identity.HasClaim(identity.RoleClaimType, "Customer")) && userId == bookingClientUserId)
         {

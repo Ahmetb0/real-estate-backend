@@ -15,7 +15,7 @@ public static class RealEstateAuthorization
         services.AddAuthentication("Bearer")
             .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, SessionHandler>("Bearer", null);
         services.AddAuthorizationBuilder().AddPolicy(ManageProperties, policy =>
-            policy.RequireAuthenticatedUser().RequireRole("Agent"));
+            policy.RequireAuthenticatedUser().RequireRole("Agent", "Admin"));
 
         var threshold = configuration.GetValue<TimeSpan?>("Appointments:LateCancellationThreshold");
         services.AddSingleton(new AppointmentCancellationPolicy(TimeProvider.System, threshold));

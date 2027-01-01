@@ -14,7 +14,7 @@ public static class CancellationEndpoints
         var group = app.MapGroup("/api/appointments").RequireAuthorization();
         group.MapPost("/{id:int}/cancel", Cancel);
         var reviews = group.MapGroup("/late-cancellations")
-            .RequireAuthorization(policy => policy.RequireRole("Agent"));
+            .RequireAuthorization(policy => policy.RequireRole("Agent", "Admin"));
         reviews.MapGet("/", ListPending);
         reviews.MapPost("/{id:int}/approve", (int id, ClaimsPrincipal user, RealEstateDbContext db, CancellationToken ct)
             => Review(id, user, db, true, ct));
@@ -55,8 +55,15 @@ public static class CancellationEndpoints
     private static async Task<IResult> ListPending(ClaimsPrincipal user, RealEstateDbContext db, CancellationToken ct)
     {
         var uid = int.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
-        return Results.Ok(await db.Viewings
-            .Where(v => v.Agent!.IsActive && v.Agent.UserId == uid && v.Status == AppointmentStatus.PendingLateCancel)
+        var isAdmin = user.IsInRole("Admin");
+        var query = db.Viewings.Where(v => v.Status == AppointmentStatus.PendingLateCancel);
+
+        if (!isAdmin)
+        {
+            query = query.Where(v => v.Agent != null && v.Agent.IsActive && v.Agent.UserId == uid);
+        }
+
+        return Results.Ok(await query
             .OrderBy(v => v.StartUtc)
             .Select(v => new { v.Id, v.PropertyListingId, v.StartUtc, Status = "PENDING_LATE_CANCEL" })
             .ToListAsync(ct));
@@ -67,8 +74,9 @@ public static class CancellationEndpoints
     {
         var item = await db.Viewings.Include(v => v.Agent).SingleOrDefaultAsync(v => v.Id == id, ct);
         if (item is null) return Results.NotFound();
-        if (item.Agent is not { IsActive: true, UserId: int uid } ||
-            uid.ToString() != user.FindFirstValue(ClaimTypes.NameIdentifier)) return Results.Forbid();
+        var isAdmin = user.IsInRole("Admin");
+        if (!isAdmin && (item.Agent is not { IsActive: true, UserId: int uid } ||
+            uid.ToString() != user.FindFirstValue(ClaimTypes.NameIdentifier))) return Results.Forbid();
         if (item.Status != AppointmentStatus.PendingLateCancel ||
             item.StatusBeforeLateCancel is not (AppointmentStatus.Pending or AppointmentStatus.Confirmed))
             return Results.Conflict();

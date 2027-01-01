@@ -4,6 +4,7 @@ public enum CancellationRequesterRole
 {
     Client,
     Agent,
+    Admin,
     Other
 }
 
@@ -19,6 +20,7 @@ public static class CancellationAuthority
         {
             CancellationRequesterRole.Client => requesterUserId == bookingClientUserId,
             CancellationRequesterRole.Agent => requesterUserId == assignedAgentUserId,
+            CancellationRequesterRole.Admin => true,
             _ => false
         };
     }
