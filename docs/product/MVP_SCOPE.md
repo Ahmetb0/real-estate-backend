@@ -1,44 +1,44 @@
 # MVP Scope - Real Estate Site
 
-| Alan | Deger |
+| Field | Value |
 | :--- | :--- |
-| Dokuman sahibi | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Tarih | 15.12.2026 |
-| Son guncelleme | 30.12.2026 |
-| Surum | 1.1 |
+| Document owner | 220316043 - Gamze Nur Asiltürk - Product Owner |
+| Date | 15.12.2026 |
+| Last updated | 30.12.2026 |
+| Version | 1.1 |
 
-## MVP Amaci
+## MVP Goal
 
-Kullanicinin hesap olusturabildigi, ilanlari goruntuleyip filtreleyebildigi, kendi ilanini yonetebildigi ve goruntuleme randevusu talep edebildigi calisan bir ilk surum teslim etmek.
+Deliver a working first release in which a user can create an account, view and filter listings, manage their own listing and request a viewing appointment.
 
-## MVP Kapsaminda
+## In Scope
 
-- Kullanici kaydi ve girisi
-- Satilik ve kiralik ilanlarin listelenmesi
-- Ilan detay sayfasi
-- Sehir, fiyat ve ilan turune gore filtreleme
-- Yetkili kullanicinin ilan eklemesi, duzenlemesi ve silmesi
-- Ilan fotograflarinin goruntulenmesi
-- Ilan goruntuleme randevusu talebi
-- Bekleyen talebin yalnizca randevuya atanmis emlak danismani tarafindan onaylanmasi veya reddedilmesi
-- Cakisan randevularin engellenmesi
-- Kullaniciya anlasilir basari ve hata mesajlari gosterilmesi
-- Mobil ve masaustu icin temel uyumlu arayuz
+- User registration and sign-in
+- Listing properties for sale and rent
+- Listing detail page
+- Filtering by city, price and listing type
+- Creating, editing and deleting listings by an authorized user
+- Displaying listing photos
+- Requesting a viewing appointment
+- Approval or rejection of a pending request only by the real estate agent assigned to the appointment
+- Preventing overlapping appointments
+- Showing clear success and error messages to the user
+- Basic responsive interface for mobile and desktop
 
-## MVP Disinda
+## Out of Scope
 
-- Online odeme ve abonelik
-- Yapay zeka ile fiyat tahmini
-- Harita uzerinden gelismis bolge analizi
-- Canli mesajlasma
-- Coklu dil ve para birimi
-- Gelismis raporlama paneli
-- Native mobil uygulama
+- Online payment and subscriptions
+- Price estimation with artificial intelligence
+- Advanced area analysis on a map
+- Live messaging
+- Multiple languages and currencies
+- Advanced reporting panel
+- Native mobile application
 
-## Kapsam Kurali
+## Scope Rule
 
-MVP disindaki bir talep ancak Product Owner tarafindan degerlendirildikten, etkisi ekip ile gorusuldukten ve Product Backlog'a onceligiyle eklendikten sonra sprint kapsaminda ele alinabilir.
+A request outside the MVP can be considered for a sprint only after the Product Owner has evaluated it, its impact has been discussed with the team and it has been added to the Product Backlog with a priority.
 
-## MVP Kabul Ozeti
+## MVP Acceptance Summary
 
-MVP, yuksek oncelikli backlog maddeleri kabul kriterlerini karsiladiginda, otomatik kontroller basarili oldugunda ve Product Owner tarafindan temel kullanici akislarinin demosu kabul edildiginde tamamlanmis sayilir.
+The MVP is considered complete when high-priority backlog items meet their acceptance criteria, automated checks pass and the Product Owner accepts a demonstration of the main user flows.

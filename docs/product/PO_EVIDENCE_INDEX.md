@@ -1,50 +1,50 @@
 # Product Owner Evidence Index
 
-| Alan | Deger |
+| Field | Value |
 | :--- | :--- |
 | Product Owner | 220316043 - Gamze Nur Asiltürk |
-| Proje | Real Estate Site |
-| Son guncelleme | 16.12.2026 |
+| Project | Real Estate Site |
+| Last updated | 16.12.2026 |
 
-Bu indeks, Product Owner rolunde yapilan calismalari tek noktadan sunmak icin hazirlanmistir.
+This index presents the work done in the Product Owner role in one place.
 
-| Kanit | Dosya | Gosterdigi PO calismasi | Durum |
+| Evidence | File | Product Owner work shown | Status |
 | :--- | :--- | :--- | :--- |
-| Product Vision | [`PRODUCT_VISION.md`](PRODUCT_VISION.md) | Problem, hedef kullanici, deger onerisi ve basari olcutlerinin belirlenmesi | Hazir |
-| MVP Scope | [`MVP_SCOPE.md`](MVP_SCOPE.md) | Ilk surum kapsaminda olan ve olmayan ozelliklerin ayrilmasi | Hazir |
-| Software Requirements | [`REQUIREMENTS.md`](REQUIREMENTS.md) | `REQ-01`-`REQ-16` ve `NFR-01`-`NFR-08` gereksinimlerinin tanimlanmasi | Ekip onayina hazir |
-| Initial SRS | [`SRS.md`](SRS.md) | `SCRUM-5` stakeholder analizi, user/system requirements ve decision table | Ekip onayina hazir |
-| Product Backlog | [`PRODUCT_BACKLOG.md`](PRODUCT_BACKLOG.md) | User story, oncelik, tahmin ve kabul kriterlerinin tanimlanmasi | Hazir |
-| Team Roles | [`TEAM_ROLES.md`](TEAM_ROLES.md) | Rol, sorumluluk ve karar yetkilerinin aciklanmasi | Hazir |
-| Technology Decision | [`TECHNOLOGY_DECISION.md`](TECHNOLOGY_DECISION.md) | `.NET 9 + React` kararı ve teknoloji değişikliği koşulları | Hazir |
-| Kickoff Record | [`meetings/2026-12-15_PROJECT_KICKOFF.md`](meetings/2026-12-15_PROJECT_KICKOFF.md) | Sunulan kapsam, kararlar ve ilk aksiyonlar | Katilimci onayi bekliyor |
-| Product Acceptance Log | [`PRODUCT_ACCEPTANCE_LOG.md`](PRODUCT_ACCEPTANCE_LOG.md) | Sprintlerde verilen Product Owner kabul kararlarinin izlenmesi | Kullanima hazir |
-| Sprint Review Template | [`SPRINT_REVIEW_TEMPLATE.md`](SPRINT_REVIEW_TEMPLATE.md) | Demo ve kabul kriteri kontrolunun standartlastirilmasi | Kullanima hazir |
-| Definition of Done | [`../DEFINITION_OF_DONE.md`](../DEFINITION_OF_DONE.md) | Bir isin tamamlanmis sayilmasi icin kalite kosullari | Mevcut |
-| Sprint Planning | [`../scrum/SPRINT_1_PLANNING.md`](../scrum/SPRINT_1_PLANNING.md) | Sprint hedefi, gorevler ve Gamze Nur Asiltürk'e atanan isler | Mevcut |
+| Product Vision | [`PRODUCT_VISION.md`](PRODUCT_VISION.md) | Defines the problem, target users, value proposition and success criteria | Ready |
+| MVP Scope | [`MVP_SCOPE.md`](MVP_SCOPE.md) | Separates features in and out of scope for the first release | Ready |
+| Software Requirements | [`REQUIREMENTS.md`](REQUIREMENTS.md) | Defines requirements `REQ-01`-`REQ-16` and `NFR-01`-`NFR-08` | Ready for team approval |
+| Initial SRS | [`SRS.md`](SRS.md) | `SCRUM-5` stakeholder analysis, user and system requirements and decision table | Ready for team approval |
+| Product Backlog | [`PRODUCT_BACKLOG.md`](PRODUCT_BACKLOG.md) | Defines user stories, priorities, estimates and acceptance criteria | Ready |
+| Team Roles | [`TEAM_ROLES.md`](TEAM_ROLES.md) | Explains roles, responsibilities and decision authority | Ready |
+| Technology Decision | [`TECHNOLOGY_DECISION.md`](TECHNOLOGY_DECISION.md) | `.NET 9 + React` decision and conditions for a technology change | Ready |
+| Kickoff Record | [`meetings/2026-12-15_PROJECT_KICKOFF.md`](meetings/2026-12-15_PROJECT_KICKOFF.md) | Presented scope, decisions and first actions | Waiting for participant approval |
+| Product Acceptance Log | [`PRODUCT_ACCEPTANCE_LOG.md`](PRODUCT_ACCEPTANCE_LOG.md) | Tracks Product Owner acceptance decisions made in sprints | Ready for use |
+| Sprint Review Template | [`SPRINT_REVIEW_TEMPLATE.md`](SPRINT_REVIEW_TEMPLATE.md) | Standardizes the demo and acceptance criteria check | Ready for use |
+| Definition of Done | [`../DEFINITION_OF_DONE.md`](../DEFINITION_OF_DONE.md) | Quality conditions for work to be considered done | Available |
+| Sprint Planning | [`../scrum/SPRINT_1_PLANNING.md`](../scrum/SPRINT_1_PLANNING.md) | Sprint goal, tasks and work assigned to Gamze Nur Asiltürk | Available |
 
-## Sunumda Kullanilacak Sira
+## Presentation Order
 
-1. Product Vision ile urunun neden yapildigini acikla.
-2. MVP Scope ile sinirlari goster.
-3. Software Requirements ile sistemin yapmasi gerekenleri acikla.
-4. Product Backlog uzerinden onceliklendirme ve kabul kriterlerinden ornek ver.
-5. Team Roles ile gorev dagilimini goster.
-6. Kickoff Record ile kararlarin kayda alindigini goster.
-7. Sprint Review ve Product Acceptance Log ile gelistirilen isleri nasil kabul edecegini acikla.
+1. Use the Product Vision to explain why the product is being built.
+2. Show the boundaries with the MVP Scope.
+3. Explain what the system must do with the Software Requirements.
+4. Give examples of prioritization and acceptance criteria from the Product Backlog.
+5. Show the distribution of work with Team Roles.
+6. Show that decisions are recorded with the Kickoff Record.
+7. Explain how completed work will be accepted with the Sprint Review and the Product Acceptance Log.
 
-## Kanit Tamamlama Kontrol Listesi
+## Evidence Completion Checklist
 
-- [x] Product Vision tarih ve sahip bilgisi iceriyor.
-- [x] MVP kapsami acikca sinirlandirildi.
-- [x] Fonksiyonel ve fonksiyonel olmayan gereksinimler numaralandirildi.
-- [x] Backlog onceliklendirildi ve kabul kriterleri yazildi.
-- [x] Roller ve karar yetkileri belirlendi.
-- [x] Teknoloji karari ve alternatif gecis kosullari kaydedildi.
-- [ ] Kickoff katilim ve onay alanlari ekip tarafindan doldurulmali.
-- [ ] Backlog maddeleri Jira veya GitHub issue olarak acilip baglantilari eklenmeli.
-- [ ] Her Sprint Review sonrasinda kabul kararlari kaydedilmeli.
+- [x] The Product Vision contains a date and an owner.
+- [x] The MVP scope is clearly limited.
+- [x] Functional and non-functional requirements are numbered.
+- [x] The backlog is prioritized and acceptance criteria are written.
+- [x] Roles and decision authority are defined.
+- [x] The technology decision and the conditions for switching to an alternative are recorded.
+- [ ] The kickoff attendance and approval fields must be completed by the team.
+- [ ] Backlog items must be opened as Jira or GitHub issues and their links added.
+- [ ] Acceptance decisions must be recorded after each Sprint Review.
 
-## Dogruluk Notu
+## Accuracy Note
 
-Sablonlar, bos onay alanlari ve planlanan isler tamamlanmis calisma kaniti sayilmaz. Sunumda yalnizca gerceklesmis, tarihli ve mumkunse issue, Pull Request, ekran goruntusu veya katilimci onayi ile desteklenen kayitlar tamamlanmis olarak belirtilmelidir.
+Templates, empty approval fields and planned work do not count as evidence of completed work. In the presentation, only records that actually took place, are dated and, where possible, are supported by an issue, Pull Request, screenshot or participant approval should be described as completed.

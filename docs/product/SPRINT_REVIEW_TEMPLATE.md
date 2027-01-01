@@ -1,47 +1,47 @@
 # Sprint Review and Product Acceptance Record
 
-Bu belge her Sprint Review icin kopyalanir. Yalnizca demo edilmis ve kabul kriterleri kontrol edilmis maddeler `Kabul` olarak isaretlenir.
+This document is copied for each Sprint Review. Only items that have been demonstrated and checked against their acceptance criteria are marked as `Accepted`.
 
-| Alan | Deger |
+| Field | Value |
 | :--- | :--- |
-| Sprint | Sprint `<numara>` |
-| Review tarihi | `<GG.AA.YYYY>` |
+| Sprint | Sprint `<number>` |
+| Review date | `<DD.MM.YYYY>` |
 | Product Owner | 220316043 - Gamze Nur Asiltürk |
-| Katilimcilar | `<isimler>` |
-| Sprint hedefi | `<hedef>` |
+| Participants | `<names>` |
+| Sprint goal | `<goal>` |
 
-## Demo Edilen Maddeler
+## Demonstrated Items
 
-| Issue / Story | Demo sonucu | Kabul kriterleri | PO karari | Not / takip isi |
+| Issue / Story | Demo result | Acceptance criteria | PO decision | Note / follow-up |
 | :--- | :--- | :--- | :--- | :--- |
-| `<US-XX>` | `<sonuc>` | `Karsiladi / Kismen / Karsilamadi` | `Kabul / Red` | `<not>` |
+| `<US-XX>` | `<result>` | `Met / Partially met / Not met` | `Accepted / Rejected` | `<note>` |
 
-## Product Owner Kontrol Listesi
+## Product Owner Checklist
 
-- [ ] Gelistirilen davranis user story ile uyumludur.
-- [ ] Tum kabul kriterleri tek tek kontrol edilmistir.
-- [ ] Temel hata ve bos durumlar gosterilmistir.
-- [ ] Mobil ve masaustu davranisi gerekiyorsa kontrol edilmistir.
-- [ ] Otomatik test ve CI sonucu basarilidir.
-- [ ] Acik kritik hata bulunmamaktadir.
-- [ ] Eksik veya yeni talepler ayri backlog maddesi olarak kaydedilmistir.
+- [ ] The implemented behavior matches the user story.
+- [ ] All acceptance criteria have been checked one by one.
+- [ ] The main error and empty states have been demonstrated.
+- [ ] Mobile and desktop behavior has been checked where needed.
+- [ ] Automated tests and CI have passed.
+- [ ] There are no open critical defects.
+- [ ] Missing or new requests have been recorded as separate backlog items.
 
-## Sprint Sonucu
+## Sprint Result
 
-- Tamamlanan story sayisi: `<sayi>`
-- Kabul edilen story sayisi: `<sayi>`
-- Reddedilen / geri donen story sayisi: `<sayi>`
-- Sprint hedefi: `Basarildi / Kismen basarildi / Basarilamadi`
+- Number of completed stories: `<number>`
+- Number of accepted stories: `<number>`
+- Number of rejected / returned stories: `<number>`
+- Sprint goal: `Achieved / Partially achieved / Not achieved`
 
-## Geri Bildirim ve Backlog Etkisi
+## Feedback and Backlog Impact
 
-| Geri bildirim | Karar | Yeni issue | Oncelik |
+| Feedback | Decision | New issue | Priority |
 | :--- | :--- | :--- | :--- |
-| `<geri bildirim>` | `<karar>` | `<ID veya Yok>` | `<Must/Should/Could>` |
+| `<feedback>` | `<decision>` | `<ID or None>` | `<Must/Should/Could>` |
 
-## Onay
+## Approval
 
-Product Owner karari: `<Kabul / Kismi kabul / Red>`
+Product Owner decision: `<Accepted / Partially accepted / Rejected>`
 Product Owner: 220316043 - Gamze Nur Asiltürk
-Tarih: `<GG.AA.YYYY>`
-Aciklama: `<kisa gerekce>`
+Date: `<DD.MM.YYYY>`
+Comment: `<short reason>`

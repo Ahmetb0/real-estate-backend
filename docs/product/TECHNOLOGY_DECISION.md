@@ -1,49 +1,49 @@
 # Technology Decision Record
 
-| Alan | Deger |
+| Field | Value |
 | :--- | :--- |
-| Karar sahibi | Gelistirme ekibi; kapsam onayi 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Tarih | 15.12.2026 |
-| Durum | .NET + React esas alinmistir |
+| Decision owner | Development team. Scope approval: 220316043 - Gamze Nur Asiltürk - Product Owner |
+| Date | 15.12.2026 |
+| Status | .NET + React adopted |
 
-## Baglam
+## Context
 
-Proje, bir web arayuzu ile ilan ve randevu is kurallarini sunan bir backend servisinden olusacaktir. Ders gereksinimleri, ekip deneyimi, teslim suresi ve test edilebilirlik teknoloji kararinda dikkate alinmistir.
+The project consists of a web interface and a backend service that provides the listing and appointment business rules. Course requirements, team experience, delivery time and testability were considered in the technology decision.
 
-## Karar
+## Decision
 
 - Backend: C# / .NET Web API
 - Frontend: React
-- API iletisim bicimi: HTTP ve JSON
-- Kaynak kontrolu: Git ve GitHub
-- Is takibi: Jira veya GitHub Projects
-- Otomatik kontrol: GitHub Actions
+- API communication: HTTP and JSON
+- Source control: Git and GitHub
+- Work tracking: Jira or GitHub Projects
+- Automated checks: GitHub Actions
 
-## Gerekce
+## Rationale
 
-- Mevcut repository `.NET` cozum ve test projeleri icermektedir.
-- .NET, katmanli backend gelistirme ve otomatik test icin uygundur.
-- React, tekrar kullanilabilir bilesenlerle responsive web arayuzu gelistirmeyi destekler.
-- Ayrik frontend ve backend yapisi ekipteki rol dagilimiyla uyumludur.
+- The existing repository contains `.NET` solution and test projects.
+- .NET is suitable for layered backend development and automated testing.
+- React supports responsive web interface development with reusable components.
+- Separate frontend and backend structures match the distribution of roles in the team.
 
-## Sprint 4 uygulama durumu
+## Implementation Status in Sprint 4
 
-Ekip, başlangıçta değerlendirilen alternatif yerine C# ve ASP.NET Core 9 ile devam etti.
-API, SQLite verilerine EF Core üzerinden erişiyor. Backend testleri xUnit kullanıyor.
-Frontend, React ve TypeScript ile geliştiriliyor. Vite derlemeyi, Vitest testleri çalıştırıyor.
+The team continued with C# and ASP.NET Core 9 instead of the alternative considered at the start.
+The API accesses SQLite data through EF Core. Backend tests use xUnit.
+The frontend is developed with React and TypeScript. Vite handles the build and Vitest runs the tests.
 
-[Backend proje dosyası](../../src/RealEstate.Api/RealEstate.Api.csproj) ve
-[frontend bağımlılıkları](https://github.com/Ahmetb0/real-estate-frontend/blob/ac31d60/package.json)
-bu teknoloji seçimini belgeliyor.
+The [backend project file](../../src/RealEstate.Api/RealEstate.Api.csproj) and the
+[frontend dependencies](https://github.com/Ahmetb0/real-estate-frontend/blob/ac31d60/package.json)
+document this technology choice.
 
-## Degisiklik Kosullari
+## Conditions for Change
 
-Teknoloji degisikligi icin asagidaki kayitlar zorunludur:
+The following records are required for a technology change:
 
-- Ogretim elemani onayi
-- Ekip karar tarihi ve katilimcilar
-- Mevcut islere etki analizi
-- Yeni teslim plani
-- Product Backlog ve Definition of Done guncellemesi
+- Instructor approval
+- Team decision date and participants
+- Impact analysis on existing work
+- New delivery plan
+- Product Backlog and Definition of Done updates
 
-Bu kosullar saglanmadan ana teknoloji `.NET + React` olarak kalir.
+Unless these conditions are met, the main technology remains `.NET + React`.
