@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RealEstate.Api.Persistence;
 using RealEstate.Api.Persistence.Entities;
 using RealEstate.Core.Scheduling;
@@ -30,13 +30,17 @@ public sealed record BookingResult(
 
 public sealed class BookingService
 {
-    private static readonly SemaphoreSlim BookingLock = new(1, 1);
     private readonly RealEstateDbContext _dbContext;
+    private readonly BookingConcurrencyGate _concurrencyGate;
     private readonly IOverlapChecker _overlapChecker;
 
-    public BookingService(RealEstateDbContext dbContext, IOverlapChecker? overlapChecker = null)
+    public BookingService(
+        RealEstateDbContext dbContext,
+        BookingConcurrencyGate? concurrencyGate = null,
+        IOverlapChecker? overlapChecker = null)
     {
         _dbContext = dbContext;
+        _concurrencyGate = concurrencyGate ?? new BookingConcurrencyGate();
         _overlapChecker = overlapChecker ?? new OverlapChecker();
     }
 
@@ -80,7 +84,7 @@ public sealed class BookingService
             return new BookingResult(false, StatusCodes.Status404NotFound, "Property listing not found.");
         }
 
-        await BookingLock.WaitAsync(cancellationToken);
+        await _concurrencyGate.WaitAsync(cancellationToken);
         try
         {
             var existingViewings = await _dbContext.Viewings
@@ -88,7 +92,7 @@ public sealed class BookingService
                 .Where(v => v.PropertyListingId == property.Id)
                 .ToListAsync(cancellationToken);
 
-            // Furkan'ın SlotReleasePolicy kuralı: iptal edilen randevular slotu boşa çıkarır
+            // Cancelled appointments release their time slots for subsequent bookings.
             var activeSlots = existingViewings
                 .Where(v => !SlotReleasePolicy.IsReleased(v.Status.ToString()))
                 .Select(v => new ViewingSlot(
@@ -99,7 +103,7 @@ public sealed class BookingService
 
             var candidateSlot = new ViewingSlot(startUtc, endUtc, property.Id);
 
-            // Batu'nun OverlapChecker kuralı: çakışan aralıkları reddet, bitişik olanlara izin ver
+            // Reject overlapping intervals while permitting adjacent time slots.
             if (_overlapChecker.HasOverlap(candidateSlot, activeSlots))
             {
                 return new BookingResult(
@@ -127,11 +131,11 @@ public sealed class BookingService
         }
         finally
         {
-            BookingLock.Release();
+            _concurrencyGate.Release();
         }
     }
 
-    // DEF-02 koruması: tüm tarihleri UTC ISO-8601 formatına normalize eder
+    // Normalize all timestamps to UTC ISO-8601 to prevent timezone comparison mismatches (DEF-02).
     public static DateTime NormalizeToUtc(DateTime value) =>
         value.Kind switch
         {

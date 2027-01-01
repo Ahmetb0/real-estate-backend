@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RealEstate.Api.Authorization;
 using RealEstate.Api.Endpoints;
 using RealEstate.Api.Persistence;
@@ -24,6 +24,7 @@ if (allowedOrigins is null || allowedOrigins.Length == 0)
 }
 
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<RealEstate.Api.Services.BookingConcurrencyGate>();
 builder.Services.AddScoped<RealEstate.Api.Services.BookingService>();
 builder.Services.AddRealEstateAuthorization(builder.Configuration);
 builder.Services.AddDbContext<RealEstateDbContext>(options =>
