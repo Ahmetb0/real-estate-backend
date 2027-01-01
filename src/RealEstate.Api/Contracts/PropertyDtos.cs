@@ -20,15 +20,15 @@ public sealed record PropertyResponse(
 public sealed class CreatePropertyRequest
 {
     public string Title { get; init; } = string.Empty;
-    public string Description { get; init; } = string.Empty;
+    public string? Description { get; init; } = string.Empty;
     public string City { get; init; } = string.Empty;
     public string Address { get; init; } = string.Empty;
     public decimal Price { get; init; }
-    public int AgentId { get; init; }
+    public int? AgentId { get; init; }
     public bool IsAvailable { get; init; } = true;
     public string? ListingType { get; init; } = "Sale";
     public string? ImageUrl { get; init; }
-    public string Currency { get; init; } = "USD";
+    public string? Currency { get; init; } = "USD";
     public int Bedrooms { get; init; }
     public int AreaSqm { get; init; }
 }
@@ -36,15 +36,15 @@ public sealed class CreatePropertyRequest
 public sealed class UpdatePropertyRequest
 {
     public string Title { get; init; } = string.Empty;
-    public string Description { get; init; } = string.Empty;
+    public string? Description { get; init; } = string.Empty;
     public string City { get; init; } = string.Empty;
     public string Address { get; init; } = string.Empty;
     public decimal Price { get; init; }
-    public int AgentId { get; init; }
+    public int? AgentId { get; init; }
     public bool IsAvailable { get; init; } = true;
     public string? ListingType { get; init; } = "Sale";
     public string? ImageUrl { get; init; }
-    public string Currency { get; init; } = "USD";
+    public string? Currency { get; init; } = "USD";
     public int Bedrooms { get; init; }
     public int AreaSqm { get; init; }
 }
