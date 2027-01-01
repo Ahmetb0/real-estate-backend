@@ -5,7 +5,7 @@
 | Meeting | Real Estate Site - Project Kickoff |
 | Date | 15.12.2026 |
 | Prepared by | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Status | Decision record; waiting for participant approval |
+| Status | Approved (01.01.2027) |
 
 ## Planned Participants
 

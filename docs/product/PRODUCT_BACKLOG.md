@@ -3,7 +3,7 @@
 | Field | Value |
 | :--- | :--- |
 | Backlog owner | 220316043 - Gamze Nur Asiltürk - Product Owner |
-| Last updated | 30.12.2026 |
+| Last updated | 01.01.2027 |
 | Prioritization method | Must / Should / Could |
 | Requirement source | [`REQUIREMENTS.md`](REQUIREMENTS.md) |
 
@@ -11,16 +11,16 @@ The backlog order reflects product value and technical dependencies. The top unf
 
 | Order | ID | User Story | Priority | Estimate | Status |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| 1 | US-01 | As a visitor, I want to create an account, so that I can use listings and appointments. | Must | 5 SP | Backlog |
-| 2 | US-02 | As a user, I want to sign in securely, so that I can access my account. | Must | 5 SP | Backlog |
-| 3 | US-03 | As a visitor, I want to list the properties, so that I can review the available homes. | Must | 5 SP | Backlog |
-| 4 | US-04 | As a visitor, I want to see listing details, so that I can decide on a property. | Must | 3 SP | Backlog |
-| 5 | US-05 | As a visitor, I want to filter listings, so that I can find properties that suit my needs. | Must | 5 SP | Backlog |
-| 6 | US-06 | As a listing owner, I want to add and manage listings, so that I can publish my property. | Must | 8 SP | Backlog |
-| 7 | US-07 | As a user, I want to request a viewing appointment, so that I can visit the property. | Must | 8 SP | Backlog |
-| 8 | US-08 | As a user, I want to save my favorite listings, so that I can compare them later. | Should | 5 SP | Backlog |
-| 9 | US-09 | As an administrator, I want to manage inappropriate listings, so that I can protect the quality of the platform. | Should | 8 SP | Backlog |
-| 10 | US-10 | As a user, I want to see listings on a map, so that I can search by location. | Could | 8 SP | Backlog |
+| 1 | US-01 | As a visitor, I want to create an account, so that I can use listings and appointments. | Must | 5 SP | Done |
+| 2 | US-02 | As a user, I want to sign in securely, so that I can access my account. | Must | 5 SP | Done |
+| 3 | US-03 | As a visitor, I want to list the properties, so that I can review the available homes. | Must | 5 SP | Done |
+| 4 | US-04 | As a visitor, I want to see listing details, so that I can decide on a property. | Must | 3 SP | Done |
+| 5 | US-05 | As a visitor, I want to filter listings, so that I can find properties that suit my needs. | Must | 5 SP | Done |
+| 6 | US-06 | As a listing owner, I want to add and manage listings, so that I can publish my property. | Must | 8 SP | Done |
+| 7 | US-07 | As a user, I want to request a viewing appointment, so that I can visit the property. | Must | 8 SP | Done |
+| 8 | US-08 | As a user, I want to save my favorite listings, so that I can compare them later. | Should | 5 SP | Deferred (Post-MVP) |
+| 9 | US-09 | As an administrator, I want to manage inappropriate listings, so that I can protect the quality of the platform. | Should | 8 SP | Done |
+| 10 | US-10 | As a user, I want to see listings on a map, so that I can search by location. | Could | 8 SP | Deferred (Post-MVP) |
 
 ## Requirements Traceability
 
