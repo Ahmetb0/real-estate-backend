@@ -35,7 +35,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetProperties_ReturnsAllSeededPropertiesOrderedById()
     {
-        using var client = await TestSession.Login(_factory, "Agent");
+        using var client = await TestSession.Login(_factory, "Admin");
 
         var response = await client.GetAsync("/api/properties");
 
@@ -84,7 +84,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetProperties_FilterByMaxPrice_AndCombinedWithCity_ReturnsMatchingProperties()
     {
-        using var client = await TestSession.Login(_factory, "Agent");
+        using var client = await TestSession.Login(_factory, "Admin");
 
         var maxPriceResponse = await client.GetAsync("/api/properties?maxPrice=5000");
         Assert.Equal(HttpStatusCode.OK, maxPriceResponse.StatusCode);
@@ -191,7 +191,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task UpdateProperty_UpdatesExisting_RejectsInvalid_AndReturnsNotFoundForMissing()
     {
-        using var client = await TestSession.Login(_factory, "Agent");
+        using var client = await TestSession.Login(_factory, "Admin");
 
         var updateRequest = new UpdatePropertyRequest
         {
@@ -291,7 +291,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetProperties_SeededProperties_ReturnNonEmptyListingTypeAndImageUrl()
     {
-        using var client = await TestSession.Login(_factory, "Agent");
+        using var client = await TestSession.Login(_factory, "Admin");
 
         var response = await client.GetAsync("/api/properties");
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
@@ -311,7 +311,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetProperties_FilterByMinPrice_AndPriceRange_ReturnsMatchingProperties()
     {
-        using var client = await TestSession.Login(_factory, "Agent");
+        using var client = await TestSession.Login(_factory, "Admin");
 
         var minPriceResponse = await client.GetAsync("/api/properties?minPrice=200000");
         Assert.Equal(HttpStatusCode.OK, minPriceResponse.StatusCode);
@@ -333,7 +333,7 @@ public sealed class PropertyApiTests : IDisposable
     [Fact]
     public async Task GetProperties_FilterByListingType_IsCaseInsensitive()
     {
-        using var client = await TestSession.Login(_factory, "Agent");
+        using var client = await TestSession.Login(_factory, "Admin");
 
         var rentResponse = await client.GetAsync("/api/properties?listingType=Rent");
         var rentLowerResponse = await client.GetAsync("/api/properties?listingType=rent");

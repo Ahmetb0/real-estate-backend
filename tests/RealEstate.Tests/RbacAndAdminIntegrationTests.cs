@@ -265,6 +265,45 @@ public sealed class RbacAndAdminIntegrationTests : IDisposable
         var propertiesResponse = await agentClient.GetAsync("/api/properties");
         Assert.Equal(HttpStatusCode.OK, propertiesResponse.StatusCode);
 
+        var ownedProperties = await propertiesResponse.Content.ReadFromJsonAsync<List<RealEstate.Api.Contracts.PropertyResponse>>();
+        Assert.NotNull(ownedProperties);
+        Assert.Equal(3, ownedProperties.Count);
+        Assert.All(ownedProperties, p => Assert.Equal(1, p.AgentId));
+
+        // Agent cannot view, update, or delete another agent's property (Property 3 belongs to Agent 2).
+        Assert.Equal(HttpStatusCode.Forbidden, (await agentClient.GetAsync("/api/properties/3")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await agentClient.DeleteAsync("/api/properties/3")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await agentClient.PutAsJsonAsync("/api/properties/3", new
+        {
+            title = "Unauthorized Edit",
+            city = "Istanbul",
+            address = "18 Synthetic Market St, Kadikoy, Istanbul",
+            price = 1500m,
+            areaSqm = 58
+        })).StatusCode);
+
+        // Agent can update their own property (Property 1 belongs to Agent 1).
+        var ownUpdate = await agentClient.PutAsJsonAsync("/api/properties/1", new
+        {
+            title = "Alsancak Seafront 2BR Apartment",
+            description = "Updated by assigned agent.",
+            city = "Izmir",
+            address = "101 Sample Promenade Rd, Alsancak, Izmir",
+            listingType = "Rent",
+            price = 1900m,
+            bedrooms = 2,
+            areaSqm = 95,
+            isAvailable = false
+        });
+        Assert.Equal(HttpStatusCode.OK, ownUpdate.StatusCode);
+
+        // Admin can still view and manage all 6 properties (including Agent 2's Property 3).
+        using var adminClient = await LoginWithCredentialsAsync("admin@gmail.com", "12345678");
+        var allProperties = await adminClient.GetFromJsonAsync<List<RealEstate.Api.Contracts.PropertyResponse>>("/api/properties");
+        Assert.NotNull(allProperties);
+        Assert.Equal(6, allProperties.Count);
+        Assert.Equal(HttpStatusCode.OK, (await adminClient.GetAsync("/api/properties/3")).StatusCode);
+
         var assignedAppointments = await agentClient.GetFromJsonAsync<List<AppointmentResponse>>("/api/appointments");
         Assert.NotNull(assignedAppointments);
         Assert.Equal(2, assignedAppointments.Count);

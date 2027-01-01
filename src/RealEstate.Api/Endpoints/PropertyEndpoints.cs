@@ -18,7 +18,7 @@ public static class PropertyEndpoints
             string? listingType,
             RealEstateDbContext db,
             CancellationToken ct)
-            => GetPropertiesAsync(city, minPrice, maxPrice, listingType, db, ct, availableOnly: true));
+            => GetPropertiesAsync(city, minPrice, maxPrice, listingType, db, ct, availableOnly: true, ownerUserId: null));
 
         var group = app.MapGroup("/api/properties")
             .WithTags("Properties")
@@ -29,10 +29,23 @@ public static class PropertyEndpoints
             decimal? minPrice,
             decimal? maxPrice,
             string? listingType,
+            ClaimsPrincipal user,
             RealEstateDbContext db,
-            CancellationToken ct)
-            => GetPropertiesAsync(city, minPrice, maxPrice, listingType, db, ct, availableOnly: false))
-            .WithName("GetProperties");
+            CancellationToken ct) =>
+        {
+            if (user.IsInRole("Admin"))
+            {
+                return GetPropertiesAsync(city, minPrice, maxPrice, listingType, db, ct, availableOnly: false, ownerUserId: null);
+            }
+
+            if (!TryGetUserId(user, out var userId))
+            {
+                return Task.FromResult(Results.Unauthorized());
+            }
+
+            return GetPropertiesAsync(city, minPrice, maxPrice, listingType, db, ct, availableOnly: false, ownerUserId: userId);
+        })
+        .WithName("GetProperties");
 
         group.MapGet("/{id:int}", GetPropertyByIdAsync)
             .WithName("GetPropertyById");
@@ -56,7 +69,8 @@ public static class PropertyEndpoints
         string? listingType,
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken,
-        bool availableOnly)
+        bool availableOnly,
+        int? ownerUserId)
     {
         var query = dbContext.Properties
             .AsNoTracking()
@@ -65,6 +79,11 @@ public static class PropertyEndpoints
         if (availableOnly)
         {
             query = query.Where(p => p.IsAvailable);
+        }
+
+        if (ownerUserId.HasValue)
+        {
+            query = query.Where(p => p.Agent != null && p.Agent.UserId == ownerUserId.Value);
         }
 
         if (!string.IsNullOrWhiteSpace(city))
@@ -114,31 +133,32 @@ public static class PropertyEndpoints
 
     private static async Task<IResult> GetPropertyByIdAsync(
         int id,
+        ClaimsPrincipal user,
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
+        var isAdmin = user.IsInRole("Admin");
+        if (!isAdmin && !TryGetUserId(user, out _))
+        {
+            return Results.Unauthorized();
+        }
+
         var property = await dbContext.Properties
             .AsNoTracking()
-            .Where(p => p.Id == id)
-            .Select(p => new PropertyResponse(
-                p.Id,
-                p.Title,
-                p.Description,
-                p.City,
-                p.Address,
-                p.ListingType,
-                p.ImageUrl,
-                p.Price,
-                p.Currency,
-                p.Bedrooms,
-                p.AreaSqm,
-                p.IsAvailable,
-                p.AgentId,
-                p.Agent != null ? p.Agent.FullName : string.Empty,
-                p.CreatedAtUtc))
-            .FirstOrDefaultAsync(cancellationToken);
+            .Include(p => p.Agent)
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
-        return property is null ? Results.NotFound() : Results.Ok(property);
+        if (property is null)
+        {
+            return Results.NotFound();
+        }
+
+        if (!isAdmin && !IsOwnedByCaller(property.Agent, user))
+        {
+            return Results.Forbid();
+        }
+
+        return Results.Ok(ToResponse(property, property.Agent?.FullName ?? string.Empty));
     }
 
     private static async Task<IResult> CreatePropertyAsync(
@@ -147,7 +167,13 @@ public static class PropertyEndpoints
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
-        var (errors, agent, normalizedListingType, normalizedImageUrl) = await ValidatePropertyInputAsync(
+        var isAdmin = user.IsInRole("Admin");
+        if (!isAdmin && !TryGetUserId(user, out _))
+        {
+            return Results.Unauthorized();
+        }
+
+        var (errors, forbidden, agent, normalizedListingType, normalizedImageUrl) = await ValidatePropertyInputAsync(
             request.Title,
             request.Description,
             request.City,
@@ -160,8 +186,14 @@ public static class PropertyEndpoints
             request.Bedrooms,
             request.AreaSqm,
             user,
+            isAdmin,
             dbContext,
             cancellationToken);
+
+        if (forbidden)
+        {
+            return Results.Forbid();
+        }
 
         if (errors.Count > 0)
         {
@@ -199,7 +231,14 @@ public static class PropertyEndpoints
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
+        var isAdmin = user.IsInRole("Admin");
+        if (!isAdmin && !TryGetUserId(user, out _))
+        {
+            return Results.Unauthorized();
+        }
+
         var property = await dbContext.Properties
+            .Include(p => p.Agent)
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
         if (property is null)
@@ -207,7 +246,12 @@ public static class PropertyEndpoints
             return Results.NotFound();
         }
 
-        var (errors, agent, normalizedListingType, normalizedImageUrl) = await ValidatePropertyInputAsync(
+        if (!isAdmin && !IsOwnedByCaller(property.Agent, user))
+        {
+            return Results.Forbid();
+        }
+
+        var (errors, forbidden, agent, normalizedListingType, normalizedImageUrl) = await ValidatePropertyInputAsync(
             request.Title,
             request.Description,
             request.City,
@@ -220,8 +264,14 @@ public static class PropertyEndpoints
             request.Bedrooms,
             request.AreaSqm,
             user,
+            isAdmin,
             dbContext,
             cancellationToken);
+
+        if (forbidden)
+        {
+            return Results.Forbid();
+        }
 
         if (errors.Count > 0)
         {
@@ -249,15 +299,28 @@ public static class PropertyEndpoints
 
     private static async Task<IResult> DeletePropertyAsync(
         int id,
+        ClaimsPrincipal user,
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
+        var isAdmin = user.IsInRole("Admin");
+        if (!isAdmin && !TryGetUserId(user, out _))
+        {
+            return Results.Unauthorized();
+        }
+
         var property = await dbContext.Properties
+            .Include(p => p.Agent)
             .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
         if (property is null)
         {
             return Results.NotFound();
+        }
+
+        if (!isAdmin && !IsOwnedByCaller(property.Agent, user))
+        {
+            return Results.Forbid();
         }
 
         dbContext.Properties.Remove(property);
@@ -266,7 +329,7 @@ public static class PropertyEndpoints
         return Results.NoContent();
     }
 
-    private static async Task<(Dictionary<string, string[]> Errors, Agent? Agent, string NormalizedListingType, string? NormalizedImageUrl)> ValidatePropertyInputAsync(
+    private static async Task<(Dictionary<string, string[]> Errors, bool Forbidden, Agent? Agent, string NormalizedListingType, string? NormalizedImageUrl)> ValidatePropertyInputAsync(
         string? title,
         string? description,
         string? city,
@@ -279,6 +342,7 @@ public static class PropertyEndpoints
         int bedrooms,
         int areaSqm,
         ClaimsPrincipal user,
+        bool isAdmin,
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
@@ -385,6 +449,10 @@ public static class PropertyEndpoints
                 {
                     errors["agentId"] = [$"Agent with ID {requestedAgentId.Value} was not found."];
                 }
+                else if (!isAdmin && !IsOwnedByCaller(agent, user))
+                {
+                    return (errors, true, null, normalizedListingType, normalizedImageUrl);
+                }
             }
         }
         else if (existingAgentId.HasValue)
@@ -400,32 +468,37 @@ public static class PropertyEndpoints
         }
         else
         {
-            agent = await ResolveDefaultAgentAsync(user, dbContext, cancellationToken);
+            agent = await ResolveDefaultAgentAsync(user, isAdmin, dbContext, cancellationToken);
             if (agent is null)
             {
+                if (!isAdmin)
+                {
+                    return (errors, true, null, normalizedListingType, normalizedImageUrl);
+                }
+
                 errors["agentId"] = ["No active agent is available to assign to this property."];
             }
         }
 
-        return (errors, agent, normalizedListingType, normalizedImageUrl);
+        return (errors, false, agent, normalizedListingType, normalizedImageUrl);
     }
 
     private static async Task<Agent?> ResolveDefaultAgentAsync(
         ClaimsPrincipal user,
+        bool isAdmin,
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
-        if (user.IsInRole("Agent") &&
-            int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+        if (!isAdmin)
         {
-            var callerAgent = await dbContext.Agents
+            if (!TryGetUserId(user, out var userId))
+            {
+                return null;
+            }
+
+            return await dbContext.Agents
                 .AsNoTracking()
                 .FirstOrDefaultAsync(a => a.IsActive && a.UserId == userId, cancellationToken);
-
-            if (callerAgent is not null)
-            {
-                return callerAgent;
-            }
         }
 
         return await dbContext.Agents
@@ -438,6 +511,14 @@ public static class PropertyEndpoints
                 .OrderBy(a => a.Id)
                 .FirstOrDefaultAsync(cancellationToken);
     }
+
+    private static bool TryGetUserId(ClaimsPrincipal user, out int userId) =>
+        int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out userId) && userId > 0;
+
+    private static bool IsOwnedByCaller(Agent? agent, ClaimsPrincipal user) =>
+        TryGetUserId(user, out var userId) &&
+        agent is { UserId: int agentUserId } &&
+        agentUserId == userId;
 
     private static IResult ValidationBadRequest(Dictionary<string, string[]> errors)
     {
