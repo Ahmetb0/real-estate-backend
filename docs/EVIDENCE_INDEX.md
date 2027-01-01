@@ -61,7 +61,7 @@ The [v0.3.0 comparison](https://github.com/Ahmetb0/real-estate-backend/compare/b
 
 ### Outstanding release evidence
 
-- **Independent setup.** The [setup guide](../SETUP.md) gives instructions. The [independent verification record](independent-setup-evidence.md) still lacks actual command output.
+- **Independent setup (completed 2027-01-01).** The [independent verification record](independent-setup-evidence.md) contains the command output, issues and web UI acceptance results for backend `v1.1.0`.
 - **Rollback.** The [rehearsal record](rollback-evidence.md) needs the observed health response and SQLite persistence check. A successful tag build alone cannot establish recovery.
 - **Acceptance and publication.** The [acceptance log](product/PRODUCT_ACCEPTANCE_LOG.md) contains no Product Owner decision yet. The [backend tags](https://github.com/Ahmetb0/real-estate-backend/tags) did not include v1.0.0 at review time.
 
