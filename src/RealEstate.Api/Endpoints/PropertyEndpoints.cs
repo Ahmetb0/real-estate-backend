@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using RealEstate.Api.Authorization;
 using RealEstate.Api.Contracts;
@@ -142,24 +143,29 @@ public static class PropertyEndpoints
 
     private static async Task<IResult> CreatePropertyAsync(
         CreatePropertyRequest request,
+        ClaimsPrincipal user,
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
         var (errors, agent, normalizedListingType, normalizedImageUrl) = await ValidatePropertyInputAsync(
             request.Title,
+            request.Description,
             request.City,
+            request.Address,
             request.ListingType,
             request.ImageUrl,
             request.Price,
             request.AgentId,
+            existingAgentId: null,
             request.Bedrooms,
             request.AreaSqm,
+            user,
             dbContext,
             cancellationToken);
 
         if (errors.Count > 0)
         {
-            return Results.ValidationProblem(errors);
+            return ValidationBadRequest(errors);
         }
 
         var property = new PropertyListing
@@ -167,7 +173,7 @@ public static class PropertyEndpoints
             Title = request.Title.Trim(),
             Description = (request.Description ?? string.Empty).Trim(),
             City = request.City.Trim(),
-            Address = (request.Address ?? string.Empty).Trim(),
+            Address = request.Address.Trim(),
             ListingType = normalizedListingType,
             ImageUrl = normalizedImageUrl,
             Price = request.Price,
@@ -175,20 +181,21 @@ public static class PropertyEndpoints
             Bedrooms = request.Bedrooms,
             AreaSqm = request.AreaSqm,
             IsAvailable = request.IsAvailable,
-            AgentId = request.AgentId,
+            AgentId = agent!.Id,
             CreatedAtUtc = DateTime.UtcNow
         };
 
         dbContext.Properties.Add(property);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        var response = ToResponse(property, agent!.FullName);
+        var response = ToResponse(property, agent.FullName);
         return Results.Created($"/api/properties/{property.Id}", response);
     }
 
     private static async Task<IResult> UpdatePropertyAsync(
         int id,
         UpdatePropertyRequest request,
+        ClaimsPrincipal user,
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
@@ -202,25 +209,29 @@ public static class PropertyEndpoints
 
         var (errors, agent, normalizedListingType, normalizedImageUrl) = await ValidatePropertyInputAsync(
             request.Title,
+            request.Description,
             request.City,
+            request.Address,
             request.ListingType,
             request.ImageUrl,
             request.Price,
             request.AgentId,
+            existingAgentId: property.AgentId,
             request.Bedrooms,
             request.AreaSqm,
+            user,
             dbContext,
             cancellationToken);
 
         if (errors.Count > 0)
         {
-            return Results.ValidationProblem(errors);
+            return ValidationBadRequest(errors);
         }
 
         property.Title = request.Title.Trim();
         property.Description = (request.Description ?? string.Empty).Trim();
         property.City = request.City.Trim();
-        property.Address = (request.Address ?? string.Empty).Trim();
+        property.Address = request.Address.Trim();
         property.ListingType = normalizedListingType;
         property.ImageUrl = normalizedImageUrl;
         property.Price = request.Price;
@@ -228,11 +239,11 @@ public static class PropertyEndpoints
         property.Bedrooms = request.Bedrooms;
         property.AreaSqm = request.AreaSqm;
         property.IsAvailable = request.IsAvailable;
-        property.AgentId = request.AgentId;
+        property.AgentId = agent!.Id;
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        var response = ToResponse(property, agent!.FullName);
+        var response = ToResponse(property, agent.FullName);
         return Results.Ok(response);
     }
 
@@ -257,13 +268,17 @@ public static class PropertyEndpoints
 
     private static async Task<(Dictionary<string, string[]> Errors, Agent? Agent, string NormalizedListingType, string? NormalizedImageUrl)> ValidatePropertyInputAsync(
         string? title,
+        string? description,
         string? city,
+        string? address,
         string? listingType,
         string? imageUrl,
         decimal price,
-        int agentId,
+        int? requestedAgentId,
+        int? existingAgentId,
         int bedrooms,
         int areaSqm,
+        ClaimsPrincipal user,
         RealEstateDbContext dbContext,
         CancellationToken cancellationToken)
     {
@@ -278,6 +293,11 @@ public static class PropertyEndpoints
             errors["title"] = ["Title must not exceed 200 characters."];
         }
 
+        if (!string.IsNullOrWhiteSpace(description) && description.Trim().Length > 2000)
+        {
+            errors["description"] = ["Description must not exceed 2000 characters."];
+        }
+
         if (string.IsNullOrWhiteSpace(city))
         {
             errors["city"] = ["City is required."];
@@ -285,6 +305,15 @@ public static class PropertyEndpoints
         else if (city.Trim().Length > 100)
         {
             errors["city"] = ["City must not exceed 100 characters."];
+        }
+
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            errors["address"] = ["Address is required."];
+        }
+        else if (address.Trim().Length > 300)
+        {
+            errors["address"] = ["Address must not exceed 300 characters."];
         }
 
         var normalizedListingType = "Sale";
@@ -334,29 +363,92 @@ public static class PropertyEndpoints
             errors["bedrooms"] = ["Bedrooms cannot be negative."];
         }
 
-        if (areaSqm < 0)
+        if (areaSqm <= 0)
         {
-            errors["areaSqm"] = ["AreaSqm cannot be negative."];
+            errors["areaSqm"] = ["AreaSqm must be greater than zero."];
         }
 
         Agent? agent = null;
-        if (agentId <= 0)
+        if (requestedAgentId.HasValue)
         {
-            errors["agentId"] = ["A valid AgentId is required."];
+            if (requestedAgentId.Value <= 0)
+            {
+                errors["agentId"] = ["A valid AgentId is required."];
+            }
+            else
+            {
+                agent = await dbContext.Agents
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(a => a.Id == requestedAgentId.Value, cancellationToken);
+
+                if (agent is null)
+                {
+                    errors["agentId"] = [$"Agent with ID {requestedAgentId.Value} was not found."];
+                }
+            }
         }
-        else
+        else if (existingAgentId.HasValue)
         {
             agent = await dbContext.Agents
                 .AsNoTracking()
-                .FirstOrDefaultAsync(a => a.Id == agentId, cancellationToken);
+                .FirstOrDefaultAsync(a => a.Id == existingAgentId.Value, cancellationToken);
 
             if (agent is null)
             {
-                errors["agentId"] = [$"Agent with ID {agentId} was not found."];
+                errors["agentId"] = [$"Agent with ID {existingAgentId.Value} was not found."];
+            }
+        }
+        else
+        {
+            agent = await ResolveDefaultAgentAsync(user, dbContext, cancellationToken);
+            if (agent is null)
+            {
+                errors["agentId"] = ["No active agent is available to assign to this property."];
             }
         }
 
         return (errors, agent, normalizedListingType, normalizedImageUrl);
+    }
+
+    private static async Task<Agent?> ResolveDefaultAgentAsync(
+        ClaimsPrincipal user,
+        RealEstateDbContext dbContext,
+        CancellationToken cancellationToken)
+    {
+        if (user.IsInRole("Agent") &&
+            int.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+        {
+            var callerAgent = await dbContext.Agents
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.IsActive && a.UserId == userId, cancellationToken);
+
+            if (callerAgent is not null)
+            {
+                return callerAgent;
+            }
+        }
+
+        return await dbContext.Agents
+            .AsNoTracking()
+            .Where(a => a.IsActive)
+            .OrderBy(a => a.Id)
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? await dbContext.Agents
+                .AsNoTracking()
+                .OrderBy(a => a.Id)
+                .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private static IResult ValidationBadRequest(Dictionary<string, string[]> errors)
+    {
+        var summary = string.Join(" ", errors.Values.SelectMany(messages => messages));
+        return Results.BadRequest(new
+        {
+            title = "One or more validation errors occurred.",
+            status = StatusCodes.Status400BadRequest,
+            error = summary,
+            errors
+        });
     }
 
     private static PropertyResponse ToResponse(PropertyListing property, string agentName) =>

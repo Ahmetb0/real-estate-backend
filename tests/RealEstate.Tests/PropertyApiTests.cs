@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
@@ -398,7 +399,9 @@ public sealed class PropertyApiTests : IDisposable
             Price = 1350m,
             AgentId = 1,
             ListingType = "rent",
-            ImageUrl = "https://picsum.photos/seed/prop-custom-1/800/500"
+            ImageUrl = "https://picsum.photos/seed/prop-custom-1/800/500",
+            Bedrooms = 1,
+            AreaSqm = 55
         };
 
         var createRentResponse = await client.PostAsJsonAsync("/api/properties", rentRequest);
@@ -418,7 +421,9 @@ public sealed class PropertyApiTests : IDisposable
         {
             title = "Guzelbahce Detached Villa",
             city = "Izmir",
+            address = "10 Sample Coast St, Guzelbahce, Izmir",
             price = 480000m,
+            areaSqm = 180,
             agentId = 1
         };
 
@@ -473,6 +478,102 @@ public sealed class PropertyApiTests : IDisposable
         var updateErrors = updateDoc.RootElement.GetProperty("errors");
         Assert.True(updateErrors.TryGetProperty("listingType", out _));
         Assert.True(updateErrors.TryGetProperty("imageUrl", out _));
+    }
+
+    [Fact]
+    public async Task Admin_CanCreatePropertyWithoutAgentId_AndListingImmediatelyAppearsInPublicListings()
+    {
+        using var adminClient = _factory.CreateClient();
+        var loginResponse = await adminClient.PostAsJsonAsync(
+            "/api/auth/login",
+            new { email = "admin@gmail.com", password = "12345678" });
+        loginResponse.EnsureSuccessStatusCode();
+
+        var loginPayload = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
+        adminClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", loginPayload.GetProperty("token").GetString());
+
+        var payload = new
+        {
+            title = "Urla Vineyard Modern Villa",
+            description = "Newly built stone villa with garden and pool.",
+            city = "Izmir",
+            address = "19 Sample Vineyard Rd, Urla, Izmir",
+            listingType = "sale",
+            price = 620000m,
+            bedrooms = 4,
+            areaSqm = 225,
+            imageUrl = "https://picsum.photos/seed/urla-villa/800/500"
+        };
+
+        var createResponse = await adminClient.PostAsJsonAsync("/api/properties", payload);
+        Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);
+
+        var created = await createResponse.Content.ReadFromJsonAsync<PropertyResponse>();
+        Assert.NotNull(created);
+        Assert.True(created.Id > 0);
+        Assert.Equal("Urla Vineyard Modern Villa", created.Title);
+        Assert.Equal("Sale", created.ListingType);
+        Assert.Equal("USD", created.Currency);
+        Assert.Equal(4, created.Bedrooms);
+        Assert.Equal(225, created.AreaSqm);
+        Assert.True(created.IsAvailable);
+        Assert.Equal(1, created.AgentId);
+        Assert.Equal("Alex Morgan (Synthetic)", created.AgentName);
+        Assert.Equal("https://picsum.photos/seed/urla-villa/800/500", created.ImageUrl);
+
+        using var publicClient = _factory.CreateClient();
+        var listings = await publicClient.GetFromJsonAsync<List<PropertyResponse>>("/api/listings");
+        Assert.NotNull(listings);
+        Assert.Contains(listings, p => p.Id == created.Id && p.Title == created.Title && p.IsAvailable);
+    }
+
+    [Fact]
+    public async Task CreateProperty_CustomerReceivesForbidden_AnonymousReceivesUnauthorized_AndInvalidPayloadReturnsErrorJson()
+    {
+        var validPayload = new
+        {
+            title = "Role Test Residence",
+            description = "Testing RBAC enforcement.",
+            city = "Ankara",
+            address = "5 Sample Test St, Ankara",
+            listingType = "Rent",
+            price = 1750m,
+            bedrooms = 2,
+            areaSqm = 90
+        };
+
+        using var guestClient = _factory.CreateClient();
+        var guestResponse = await guestClient.PostAsJsonAsync("/api/properties", validPayload);
+        Assert.Equal(HttpStatusCode.Unauthorized, guestResponse.StatusCode);
+
+        using var customerClient = await TestSession.Login(_factory, "Customer");
+        var customerResponse = await customerClient.PostAsJsonAsync("/api/properties", validPayload);
+        Assert.Equal(HttpStatusCode.Forbidden, customerResponse.StatusCode);
+
+        using var agentClient = await TestSession.Login(_factory, "Agent");
+        var invalidPayload = new
+        {
+            title = "",
+            city = "Izmir",
+            address = "",
+            price = -100m,
+            bedrooms = -1,
+            areaSqm = 0
+        };
+
+        var badResponse = await agentClient.PostAsJsonAsync("/api/properties", invalidPayload);
+        Assert.Equal(HttpStatusCode.BadRequest, badResponse.StatusCode);
+
+        var badBody = await badResponse.Content.ReadAsStringAsync();
+        using var badDoc = JsonDocument.Parse(badBody);
+        Assert.False(string.IsNullOrWhiteSpace(badDoc.RootElement.GetProperty("error").GetString()));
+        var errors = badDoc.RootElement.GetProperty("errors");
+        Assert.True(errors.TryGetProperty("title", out _));
+        Assert.True(errors.TryGetProperty("address", out _));
+        Assert.True(errors.TryGetProperty("price", out _));
+        Assert.True(errors.TryGetProperty("bedrooms", out _));
+        Assert.True(errors.TryGetProperty("areaSqm", out _));
     }
 
     public void Dispose()
